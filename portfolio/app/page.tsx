@@ -50,7 +50,7 @@ export default function Home() {
         });
       },
       {
-        threshold: 0.2,
+        threshold: 0.3,
       },
     );
 
@@ -408,7 +408,7 @@ export default function Home() {
             </button>
           </article>
 
-          <article>
+          <article className="reveal-right">
             <span>2026.09</span>
 
             <h3>Hackathon — Audience Award</h3>
@@ -428,7 +428,7 @@ export default function Home() {
             </button>
           </article>
 
-          <article>
+          <article className="reveal-left">
             <span>2026.11</span>
 
             <h3>Hackathon — Grand Prize</h3>
