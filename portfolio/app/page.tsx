@@ -408,7 +408,7 @@ export default function Home() {
             </button>
           </article>
 
-          <article className="reveal-right">
+          <article>
             <span>2026.09</span>
 
             <h3>Hackathon — Audience Award</h3>
@@ -428,7 +428,7 @@ export default function Home() {
             </button>
           </article>
 
-          <article className="reveal-from-bottom">
+          <article>
             <span>2026.11</span>
 
             <h3>Hackathon — Grand Prize</h3>
