@@ -336,6 +336,53 @@ export default function Home() {
           </div>
         )}
 
+        {selectedProject === "reizouko" && (
+          <div
+            className={`project-modal-overlay ${isClosing ? "closing" : ""}`}
+          >
+            <div className={`project-modal ${shipporiMincho.className}`}>
+              <button
+                type="button"
+                className="project-modal-close"
+                onClick={closeProjectModal}
+              >
+                ×
+              </button>
+
+              <span>PROJECT 03 — 2026.11</span>
+
+              <h2>Hackathon — Grand Prize</h2>
+
+              <p>
+                「初めてを後押し」をテーマに、 気分に合わせてレシピを提案する
+                Webアプリケーション「みんなの冷蔵庫」を チームで開発しました。
+              </p>
+
+              <div className="project-modal-image">
+                <Image
+                  src="/reizouko.jpg"
+                  alt="みんなの冷蔵庫のアプリ画面"
+                  width={1200}
+                  height={800}
+                />
+              </div>
+
+              <h3>MY ROLE</h3>
+
+              <ul>
+                <li>アイデア・機能の提案</li>
+                <li>UIの改善</li>
+                <li>技術選定</li>
+                <li>チームの進行管理</li>
+                <li>プレゼンテーション</li>
+              </ul>
+
+              <h3>AWARD</h3>
+              <p>🏆 ハッカソン最優秀賞</p>
+            </div>
+          </div>
+        )}
+
         <div>
           <p>03 — SELECTED WORKS</p>
 
@@ -382,13 +429,23 @@ export default function Home() {
           </article>
 
           <article className="reveal-from-bottom">
-            <span>03</span>
+            <span>2026.11</span>
 
-            <h3>COMING SOON</h3>
+            <h3>Hackathon — Grand Prize</h3>
 
-            <p>新しいプロジェクトを開発中です。</p>
+            <p>
+              「みんなの冷蔵庫」をチームで開発。
+              気分に合わせてレシピを提案するWebアプリケーション。
+              <br />
+              最優秀賞を受賞。
+            </p>
 
-            <p>近日公開予定</p>
+            <button
+              type="button"
+              onClick={() => setSelectedProject("reizouko")}
+            >
+              VIEW PROJECT →
+            </button>
           </article>
         </div>
       </section>
