@@ -82,13 +82,25 @@ export default function Home() {
         <div>
           <p>WEB APPLICATION DEVELOPER</p>
 
-          <h1>
-            一つ一つの
-            <br />
-            <span>学びを</span>
-            <br />
-            大切にする。
-          </h1>
+          <div className="hero-title-row">
+            <h1>
+              一つ一つの
+              <br />
+              <span>学びを</span>
+              <br />
+              大切にする。
+            </h1>
+
+            <div className="hero-profile">
+              <Image
+                src="/profile.jpg"
+                alt="プロフィール写真"
+                width={600}
+                height={600}
+                className="hero-profile-photo"
+              />
+            </div>
+          </div>
 
           <p>
             React / Next.js / JavaScript
