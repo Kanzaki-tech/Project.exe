@@ -87,7 +87,10 @@ export default function Home() {
       if (!isActive) return;
 
       if (error) {
-        console.error("Supabaseエラー:", error);
+        console.error("Supabaseエラー:", error.message);
+        console.log("エラーコード:", error.code);
+        console.log("詳細:", error.details);
+        console.log("ヒント:", error.hint);
         return;
       }
 

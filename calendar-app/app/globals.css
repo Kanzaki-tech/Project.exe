@@ -154,7 +154,7 @@ body {
 
 .calendar-day:hover {
   background: #111;
-  z-index: 1000;
+  z-index: 400;
 }
 
 .calendar-day span {
