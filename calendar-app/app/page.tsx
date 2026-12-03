@@ -99,6 +99,7 @@ export default function Home() {
   const [isAiGenerating, setIsAiGenerating] = useState(false);
   const [aiError, setAiError] = useState("");
   const isLoggedIn = user !== null;
+  const [isAuthReady, setIsAuthReady] = useState(false);
 
   useEffect(() => {
     if (!isLoggedIn || !showLoginIntro) return;
@@ -111,11 +112,18 @@ export default function Home() {
   }, [isLoggedIn, showLoginIntro]);
   useEffect(() => {
     const getCurrentUser = async () => {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
+      try {
+        const {
+          data: { user },
+        } = await supabase.auth.getUser();
 
-      setUser(user);
+        setShowLoginIntro(!!user);
+        setUser(user);
+      } catch (error) {
+        console.error("認証確認エラー:", error);
+      } finally {
+        setIsAuthReady(true);
+      }
     };
 
     getCurrentUser();
@@ -823,7 +831,9 @@ export default function Home() {
       console.error("Push購読エラー:", error);
     }
   };
-
+  if (!isAuthReady) {
+    return null;
+  }
   if (!user) {
     return (
       <main className={`calendar-page ${shipporiMincho.className}`}>
