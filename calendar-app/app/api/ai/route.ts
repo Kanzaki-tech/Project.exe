@@ -31,15 +31,78 @@ export async function POST(request: Request) {
 
     const ai = new GoogleGenAI({ apiKey });
 
-    const response = await ai.interactions.create({
-      model: "gemini-3.8-flash",
-      input: body.text,
-    });
+    const today = new Intl.DateTimeFormat("ja-JP", {
+  timeZone: "Asia/Tokyo",
+  year: "numeric",
+  month: "long",
+  day: "numeric",
+  weekday: "long",
+}).format(new Date());
 
-    return NextResponse.json({
-      success: true,
-      text: response.output_text,
-    });
+const response = await ai.interactions.create({
+  model: "gemini-3.5-flash-lite",
+
+  input: `
+あなたはカレンダーの予定作成アシスタントです。
+
+今日の日付：${today}
+
+以下の文章から予定を作成してください。
+
+・日付はYYYY-MM-DD形式
+・時刻はHH:mm形式
+・指定されていない時刻は空文字
+・複数の予定にも対応する
+・日付が判断できない場合は空の配列を返す
+
+入力内容：
+${body.text}
+`,
+
+  response_format: {
+    type: "text",
+    mime_type: "application/json",
+    schema: {
+      type: "object",
+      properties: {
+        schedules: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: {
+              date: { type: "string" },
+              title: { type: "string" },
+              memo: { type: "string" },
+              goal: { type: "string" },
+              event_time: { type: "string" },
+              end_time: { type: "string" },
+            },
+            required: [
+              "date",
+              "title",
+              "memo",
+              "goal",
+              "event_time",
+              "end_time",
+            ],
+          },
+        },
+      },
+      required: ["schedules"],
+    },
+  },
+});
+
+if (!response.output_text) {
+  throw new Error("AIから回答が返ってきませんでした");
+}
+
+const result = JSON.parse(response.output_text);
+
+return NextResponse.json({
+  success: true,
+  schedules: result.schedules,
+});
 
   } catch (error) {
     console.error("Gemini API Error:", error);
