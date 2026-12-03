@@ -488,6 +488,20 @@ export default function Home() {
     }
   };
 
+  const updateAiSchedule = (
+    index: number,
+    field: keyof AiSchedule,
+    value: string,
+  ) => {
+    if (isAiSaving || isAiGenerating) return;
+
+    setAiSchedules((prev) =>
+      prev.map((schedule, i) =>
+        i === index ? { ...schedule, [field]: value } : schedule,
+      ),
+    );
+  };
+
   const removeAiSchedule = (index: number) => {
     if (isAiSaving || isAiGenerating) return;
 
@@ -496,7 +510,17 @@ export default function Home() {
 
   const saveAiSchedules = async () => {
     if (aiSchedules.length === 0 || isAiSaving || isAiGenerating) return;
+    if (
+      aiSchedules.some(
+        (schedule) =>
+          !schedule.title.trim() || !/^\d{4}-\d{2}-\d{2}$/.test(schedule.date),
+      )
+    ) {
+      setAiError("タイトルと日付を正しく入力してください");
+      return;
+    }
 
+    setAiError("");
     setIsAiSaving(true);
 
     try {
@@ -1185,12 +1209,18 @@ export default function Home() {
                 </p>
 
                 {aiSchedules.map((schedule, index) => (
-                  <div
-                    className="ai-preview-item"
-                    key={`${schedule.date}-${index}`}
-                  >
+                  <div className="ai-preview-item" key={index}>
                     <div className="ai-preview-item-top">
-                      <p className="ai-preview-date">{schedule.date}</p>
+                      <input
+                        type="date"
+                        className="ai-preview-input"
+                        value={schedule.date}
+                        onChange={(e) =>
+                          updateAiSchedule(index, "date", e.target.value)
+                        }
+                        disabled={isAiSaving || isAiGenerating}
+                        aria-label="予定日"
+                      />
 
                       <button
                         type="button"
@@ -1203,16 +1233,71 @@ export default function Home() {
                       </button>
                     </div>
 
-                    <h3>{schedule.title}</h3>
+                    <input
+                      className="ai-preview-input"
+                      type="text"
+                      value={schedule.title}
+                      onChange={(e) =>
+                        updateAiSchedule(index, "title", e.target.value)
+                      }
+                      disabled={isAiSaving || isAiGenerating}
+                    />
 
-                    <p>
-                      {schedule.event_time || "未指定"}
-                      {" 〜 "}
-                      {schedule.end_time || "未指定"}
-                    </p>
+                    <div className="ai-preview-time-row">
+                      <label>
+                        開始時刻
+                        <input
+                          type="time"
+                          className="ai-preview-input"
+                          value={schedule.event_time}
+                          onChange={(e) =>
+                            updateAiSchedule(
+                              index,
+                              "event_time",
+                              e.target.value,
+                            )
+                          }
+                          disabled={isAiSaving || isAiGenerating}
+                        />
+                      </label>
 
-                    {schedule.memo && <p>メモ：{schedule.memo}</p>}
-                    {schedule.goal && <p>目標：{schedule.goal}</p>}
+                      <label>
+                        終了時刻
+                        <input
+                          type="time"
+                          className="ai-preview-input"
+                          value={schedule.end_time}
+                          onChange={(e) =>
+                            updateAiSchedule(index, "end_time", e.target.value)
+                          }
+                          disabled={isAiSaving || isAiGenerating}
+                        />
+                      </label>
+                    </div>
+
+                    <label className="ai-preview-field">
+                      メモ
+                      <textarea
+                        className="ai-preview-input"
+                        value={schedule.memo}
+                        onChange={(e) =>
+                          updateAiSchedule(index, "memo", e.target.value)
+                        }
+                        disabled={isAiSaving || isAiGenerating}
+                      />
+                    </label>
+
+                    <label className="ai-preview-field">
+                      目標
+                      <textarea
+                        className="ai-preview-input"
+                        value={schedule.goal}
+                        onChange={(e) =>
+                          updateAiSchedule(index, "goal", e.target.value)
+                        }
+                        disabled={isAiSaving || isAiGenerating}
+                      />
+                    </label>
                   </div>
                 ))}
               </div>

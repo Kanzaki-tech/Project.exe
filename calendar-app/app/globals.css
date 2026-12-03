@@ -2030,3 +2030,61 @@ body {
   opacity: 0.4;
   cursor: not-allowed;
 }
+.ai-preview-input {
+  width: 100%;
+  padding: 10px 12px;
+  box-sizing: border-box;
+
+  background: #111;
+  border: 1px solid #333;
+  border-radius: 8px;
+
+  color: white;
+  font-family: inherit;
+  font-size: 15px;
+
+  outline: none;
+}
+
+.ai-preview-input:focus {
+  border-color: #888;
+}
+.ai-preview-time-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.ai-preview-time-row label,
+.ai-preview-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  color: #888;
+  font-size: 12px;
+}
+
+.ai-preview-field {
+  margin-top: 12px;
+}
+
+.ai-preview-input {
+  min-width: 0;
+  color-scheme: dark;
+}
+
+textarea.ai-preview-input {
+  min-height: 60px;
+  padding: 10px 12px;
+}
+
+.ai-preview-delete {
+  flex-shrink: 0;
+}
+
+.ai-preview-item-top {
+  gap: 10px;
+  margin-bottom: 12px;
+}
