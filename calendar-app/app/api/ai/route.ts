@@ -99,11 +99,53 @@ if (!response.output_text) {
 
 const result = JSON.parse(response.output_text);
 
+const isValidDate = (value: unknown) => {
+  if (
+    typeof value !== "string" ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(value)
+  ) {
+    return false;
+  }
+
+  const date = new Date(`${value}T00:00:00Z`);
+
+  return (
+    !Number.isNaN(date.getTime()) &&
+    date.toISOString().slice(0, 10) === value
+  );
+};
+
+const isValidTime = (value: unknown) =>
+  typeof value === "string" &&
+  (value === "" || /^([01]\d|2[0-3]):[0-5]\d$/.test(value));
+
+const schedules: unknown = result?.schedules;
+
+if (
+  !Array.isArray(schedules) ||
+  !schedules.every(
+    (schedule) =>
+      schedule !== null &&
+      typeof schedule === "object" &&
+      typeof schedule.title === "string" &&
+      schedule.title.trim() !== "" &&
+      typeof schedule.memo === "string" &&
+      typeof schedule.goal === "string" &&
+      isValidDate(schedule.date) &&
+      isValidTime(schedule.event_time) &&
+      isValidTime(schedule.end_time),
+  )
+) {
+  return NextResponse.json(
+    { error: "AIが生成した予定の形式が正しくありません" },
+    { status: 422 },
+  );
+}
+
 return NextResponse.json({
   success: true,
-  schedules: result.schedules,
+  schedules,
 });
-
   } catch (error) {
     console.error("Gemini API Error:", error);
 
