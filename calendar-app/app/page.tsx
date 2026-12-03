@@ -5,6 +5,15 @@ import { useEffect, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "../lib/supabase";
 
+type AiSchedule = {
+  date: string;
+  title: string;
+  memo: string;
+  goal: string;
+  event_time: string;
+  end_time: string;
+};
+
 export default function Home() {
   const [currentDate, setCurrentDate] = useState(new Date());
   const [selectedDay, setSelectedDay] = useState<number | null>(null);
@@ -23,6 +32,7 @@ export default function Home() {
   const [isDeadlineOpen, setIsDeadlineOpen] = useState(false);
   const [isAiOpen, setIsAiOpen] = useState(false);
   const [aiInput, setAiInput] = useState("");
+  const [aiSchedules, setAiSchedules] = useState<AiSchedule[]>([]);
   const [isDeadlineClosing, setIsDeadlineClosing] = useState(false);
   const [isModalClosing, setIsModalClosing] = useState(false);
   const [user, setUser] = useState<User | null>(null);
@@ -30,6 +40,9 @@ export default function Home() {
   const [authError, setAuthError] = useState("");
   const [authMessage, setAuthMessage] = useState("");
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
+  const [isAiSaving, setIsAiSaving] = useState(false);
+  const [isAiGenerating, setIsAiGenerating] = useState(false);
+  const [aiError, setAiError] = useState("");
   useEffect(() => {
     const getCurrentUser = async () => {
       const {
@@ -432,21 +445,113 @@ export default function Home() {
     .sort((a, b) => b.date.localeCompare(a.date));
 
   const generateAiSchedule = async () => {
-    const response = await fetch("/api/ai", {
-      method: "POST",
+    if (isAiGenerating || isAiSaving) return;
 
-      headers: {
-        "Content-Type": "application/json",
-      },
+    if (!aiInput.trim()) {
+      setAiError("予定の内容を入力してください");
+      return;
+    }
 
-      body: JSON.stringify({
-        text: aiInput,
-      }),
-    });
+    setIsAiGenerating(true);
+    setAiError("");
+    setAiSchedules([]);
 
-    const data = await response.json();
+    try {
+      const response = await fetch("/api/ai", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          text: aiInput,
+        }),
+      });
 
-    console.log("サーバーから返ってきたデータ:", data);
+      const data = await response.json();
+
+      if (!response.ok || !Array.isArray(data.schedules)) {
+        setAiError(data.error || "予定の生成に失敗しました");
+        return;
+      }
+
+      if (data.schedules.length === 0) {
+        setAiError("日付や予定の内容をより詳しく入力してください");
+        return;
+      }
+
+      setAiSchedules(data.schedules);
+    } catch (error) {
+      console.error("AI生成エラー:", error);
+      setAiError("通信エラーが発生しました");
+    } finally {
+      setIsAiGenerating(false);
+    }
+  };
+
+  const removeAiSchedule = (index: number) => {
+    if (isAiSaving || isAiGenerating) return;
+
+    setAiSchedules((prev) => prev.filter((_, i) => i !== index));
+  };
+
+  const saveAiSchedules = async () => {
+    if (aiSchedules.length === 0 || isAiSaving || isAiGenerating) return;
+
+    setIsAiSaving(true);
+
+    try {
+      const {
+        data: { user },
+        error: userError,
+      } = await supabase.auth.getUser();
+
+      if (userError || !user) {
+        throw new Error("ユーザーを取得できません");
+      }
+
+      const recordData = aiSchedules.map((schedule) => ({
+        user_id: user.id,
+        date: schedule.date,
+        title: schedule.title,
+        memo: schedule.memo,
+        goal: schedule.goal,
+        status: "未着手",
+        event_time: schedule.event_time || null,
+        end_time: schedule.end_time || null,
+        reminder_days: null,
+        reminder_unit: null,
+        reminder_value: null,
+        reminder_time: null,
+      }));
+
+      const { data, error } = await supabase
+        .from("records")
+        .insert(recordData)
+        .select();
+
+      if (error) throw error;
+
+      if (!data) throw new Error("保存結果を取得できません");
+
+      setRecords((prev) => {
+        const next = { ...prev };
+
+        data.forEach((record) => {
+          next[record.date] = [...(next[record.date] ?? []), record];
+        });
+
+        return next;
+      });
+
+      setAiSchedules([]);
+      setAiInput("");
+      setIsAiOpen(false);
+    } catch (error) {
+      console.error("AI予定の保存エラー:", error);
+      alert("予定の保存に失敗しました");
+    } finally {
+      setIsAiSaving(false);
+    }
   };
 
   const selectedDayRecords =
@@ -1063,9 +1168,66 @@ export default function Home() {
               placeholder="例：来週の金曜日までにReactの基礎を終わらせたい"
             />
 
-            <button className="ai-generate-button" onClick={generateAiSchedule}>
-              ✦ GENERATE
+            <button
+              className="ai-generate-button"
+              onClick={generateAiSchedule}
+              disabled={isAiGenerating || isAiSaving}
+            >
+              {isAiGenerating ? "GENERATING..." : "✦ GENERATE"}
             </button>
+
+            {aiError && <p className="ai-error">{aiError}</p>}
+
+            {aiSchedules.length > 0 && (
+              <div className="ai-preview">
+                <p className="ai-preview-label">
+                  GENERATED SCHEDULES / {aiSchedules.length}件
+                </p>
+
+                {aiSchedules.map((schedule, index) => (
+                  <div
+                    className="ai-preview-item"
+                    key={`${schedule.date}-${index}`}
+                  >
+                    <div className="ai-preview-item-top">
+                      <p className="ai-preview-date">{schedule.date}</p>
+
+                      <button
+                        type="button"
+                        className="ai-preview-delete"
+                        onClick={() => removeAiSchedule(index)}
+                        disabled={isAiSaving || isAiGenerating}
+                        aria-label="この予定を除外"
+                      >
+                        ×
+                      </button>
+                    </div>
+
+                    <h3>{schedule.title}</h3>
+
+                    <p>
+                      {schedule.event_time || "未指定"}
+                      {" 〜 "}
+                      {schedule.end_time || "未指定"}
+                    </p>
+
+                    {schedule.memo && <p>メモ：{schedule.memo}</p>}
+                    {schedule.goal && <p>目標：{schedule.goal}</p>}
+                  </div>
+                ))}
+              </div>
+            )}
+            {aiSchedules.length > 0 && (
+              <button
+                className="ai-generate-button"
+                onClick={saveAiSchedules}
+                disabled={isAiGenerating || isAiSaving}
+              >
+                {isAiSaving
+                  ? "SAVING..."
+                  : `${aiSchedules.length}件の予定を登録`}
+              </button>
+            )}
           </div>
         </div>
       )}
