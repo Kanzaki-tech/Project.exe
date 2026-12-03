@@ -105,7 +105,7 @@ export default function Home() {
 
     const timer = setTimeout(() => {
       setShowLoginIntro(false);
-    }, 2600);
+    }, 3300);
 
     return () => clearTimeout(timer);
   }, [isLoggedIn, showLoginIntro]);
@@ -382,6 +382,20 @@ export default function Home() {
   const daysInMonth = new Date(year, month + 1, 0).getDate();
 
   const days = Array.from({ length: daysInMonth }, (_, index) => index + 1);
+
+  const totalRows = Math.ceil((firstDay + daysInMonth) / 7);
+
+  const getRippleDelay = (index: number) => {
+    const row = Math.floor(index / 7);
+    const col = index % 7;
+
+    const centerRow = (totalRows - 1) / 2;
+    const centerCol = 3;
+
+    const distance = Math.hypot(row - centerRow, col - centerCol);
+
+    return `${1.5 + distance * 0.18}s`;
+  };
 
   const previousMonth = () => {
     setCurrentDate(new Date(year, month - 1, 1));
@@ -948,7 +962,15 @@ export default function Home() {
       </div>
       <div className="calendar-grid">
         {Array.from({ length: firstDay }).map((_, index) => (
-          <div className="calendar-day empty-day" key={`empty-${index}`} />
+          <div
+            className="calendar-day empty-day"
+            key={`empty-${index}`}
+            style={{
+              animationDelay: showLoginIntro
+                ? getRippleDelay(index)
+                : undefined,
+            }}
+          />
         ))}
 
         {days.map((day) => {
@@ -967,6 +989,11 @@ export default function Home() {
     ${!isMatch ? "search-hidden" : ""}
   `}
               key={day}
+              style={{
+                animationDelay: showLoginIntro
+                  ? getRippleDelay(firstDay + day - 1)
+                  : undefined,
+              }}
               onClick={() => openDay(day)}
               onMouseLeave={() => setDismissedHoverDay(null)}
             >

@@ -2265,8 +2265,7 @@ textarea.ai-preview-input {
 /* カレンダーの出現 */
 
 .login-intro-active > .calendar-header,
-.login-intro-active > .weekdays,
-.login-intro-active > .calendar-grid {
+.login-intro-active > .weekdays {
   animation: calendarReveal 1.4s ease 1.2s both;
 }
 
@@ -2280,6 +2279,24 @@ textarea.ai-preview-input {
   }
 }
 
+/* 波紋アニメーション */
+
+.login-intro-active .calendar-day {
+  animation: calendarRipple 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+@keyframes calendarRipple {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
 /* アニメーションを減らす設定への対応 */
 
 @media (prefers-reduced-motion: reduce) {
@@ -2289,7 +2306,7 @@ textarea.ai-preview-input {
 
   .login-intro-active > .calendar-header,
   .login-intro-active > .weekdays,
-  .login-intro-active > .calendar-grid {
+  .login-intro-active .calendar-day {
     animation: none;
   }
 }
