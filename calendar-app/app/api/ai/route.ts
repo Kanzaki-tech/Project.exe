@@ -2,6 +2,8 @@ import { GoogleGenAI } from "@google/genai";
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 
+
+
 export async function POST(request: Request) {
   // 現段階では開発環境のみ許可
   if (process.env.NODE_ENV === "production") {
@@ -73,6 +75,52 @@ export async function POST(request: Request) {
         { status: 400 },
       );
     }
+
+// 入力文字数の制限
+if (body.text.length > 1000) {
+  return NextResponse.json(
+    { error: "1000文字以内で入力してください" },
+    { status: 400 }
+  );
+}
+
+// AI利用回数の制限
+const secretKey = process.env.SUPABASE_SECRET_KEY;
+
+if (!secretKey) {
+  return NextResponse.json(
+    { error: "サーバー設定エラー" },
+    { status: 500 }
+  );
+}
+
+const quotaClient = createClient(supabaseUrl, secretKey, {
+  auth: {
+    persistSession: false,
+    autoRefreshToken: false,
+  },
+});
+
+const { data: allowed, error: quotaError } =
+  await quotaClient.rpc("ai_consume_daily_quota", {
+    p_user_id: user.id,
+  });
+
+if (quotaError) {
+  console.error("利用回数確認エラー:", quotaError.message);
+
+  return NextResponse.json(
+    { error: "利用回数の確認に失敗しました" },
+    { status: 500 }
+  );
+}
+
+if (allowed !== true) {
+  return NextResponse.json(
+    { error: "本日のAI利用上限に達しました" },
+    { status: 429 }
+  );
+}
 
     const ai = new GoogleGenAI({ apiKey });
 
