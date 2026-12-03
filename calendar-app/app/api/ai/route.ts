@@ -1,39 +1,52 @@
-import OpenAI from "openai";
+import { GoogleGenAI } from "@google/genai";
 import { NextResponse } from "next/server";
 
-const client = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-});
-
 export async function POST(request: Request) {
+  // 現段階では開発環境のみ許可
+  if (process.env.NODE_ENV === "production") {
+    return NextResponse.json(
+      { error: "開発環境専用のAPIです" },
+      { status: 403 },
+    );
+  }
+
+  const apiKey = process.env.GEMINI_API_KEY;
+
+  if (!apiKey) {
+    return NextResponse.json(
+      { error: "APIキーが設定されていません" },
+      { status: 500 },
+    );
+  }
+
   try {
     const body = await request.json();
 
-    const response = await client.responses.create({
-      model: "gpt-5",
-      input: `
-あなたはカレンダーアプリの予定作成アシスタントです。
+    if (typeof body.text !== "string" || !body.text.trim()) {
+      return NextResponse.json(
+        { error: "内容を入力してください" },
+        { status: 400 },
+      );
+    }
 
-ユーザーの入力:
-${body.text}
+    const ai = new GoogleGenAI({ apiKey });
 
-この予定について簡潔に返答してください。
-      `,
+    const response = await ai.interactions.create({
+      model: "gemini-3.8-flash",
+      input: body.text,
     });
 
     return NextResponse.json({
-      message: response.output_text,
+      success: true,
+      text: response.output_text,
     });
+
   } catch (error) {
-    console.error("OpenAI API Error:", error);
+    console.error("Gemini API Error:", error);
 
     return NextResponse.json(
-      {
-        error: "AIの処理中にエラーが発生しました",
-      },
-      {
-        status: 500,
-      },
+      { error: "AIの生成に失敗しました" },
+      { status: 500 },
     );
   }
 }

@@ -344,8 +344,18 @@ export default function Home() {
     closeModal();
   };
 
-  const openDay = (day: number) => {
-    const record = records[getDateKey(day)]?.[0];
+  const openDay = (
+    day: number,
+    dateKey = getDateKey(day),
+    recordId?: string,
+  ) => {
+    const dayRecords = records[dateKey] ?? [];
+
+    const record = recordId
+      ? dayRecords.find((record) => record.id === recordId)
+      : dayRecords[0];
+
+    if (recordId && !record) return;
 
     setSelectedRecordId(record?.id ?? null);
 
@@ -384,7 +394,15 @@ export default function Home() {
       setIsDeadlineClosing(false);
     }, 350);
   };
+  const openDeadlineRecord = (date: string, recordId: string) => {
+    const [targetYear, targetMonth, targetDay] = date.split("-").map(Number);
 
+    setCurrentDate(new Date(targetYear, targetMonth - 1, 1));
+
+    openDay(targetDay, date, recordId);
+
+    closeDeadlinePanel();
+  };
   const activeDeadlineRecords = Object.entries(records)
     .flatMap(([date, dayRecords]) =>
       dayRecords.map((record) => ({
@@ -628,8 +646,6 @@ export default function Home() {
       <header className="calendar-header">
         <div className="calendar-header-top">
           <div className="header-left">
-            <h1>Calendar</h1>
-
             <button type="button" className="logout-button" onClick={signOut}>
               LOGOUT
             </button>
@@ -660,7 +676,7 @@ export default function Home() {
               )}
             </div>
           </div>
-
+          <h1>Calendar</h1>
           <div className="month-selector">
             <button className="month-button" onClick={previousMonth}>
               <span className="arrow">←</span>
@@ -1090,7 +1106,11 @@ export default function Home() {
                 );
 
                 return (
-                  <div className="deadline-item" key={record.id}>
+                  <div
+                    className="deadline-item"
+                    key={record.id}
+                    onClick={() => openDeadlineRecord(date, record.id)}
+                  >
                     <div className="deadline-item-top">
                       <span className="deadline-item-date">{date}</span>
 
@@ -1115,7 +1135,11 @@ export default function Home() {
               </p>
 
               {completedDeadlineRecords.map(({ date, record }) => (
-                <div className="deadline-item completed-item" key={record.id}>
+                <div
+                  className="deadline-item completed-item"
+                  key={record.id}
+                  onClick={() => openDeadlineRecord(date, record.id)}
+                >
                   <div className="deadline-item-top">
                     <span className="deadline-item-date">{date}</span>
                   </div>

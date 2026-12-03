@@ -1,5 +1,8 @@
 {
   "devDependencies": {
     "@types/web-push": "^3.6.4"
+  },
+  "dependencies": {
+    "@google/genai": "^3.7.0"
   }
 }
