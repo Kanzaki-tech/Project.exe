@@ -2329,3 +2329,41 @@ textarea.ai-preview-input {
 .day-modal .time-fields-row .input-label {
   font-size: 15px;
 }
+.ai-privacy-notice {
+  margin-top: 16px;
+  padding: 16px;
+
+  background: #181818;
+  border: 1px solid #333;
+  border-radius: 12px;
+}
+
+.ai-privacy-notice p {
+  margin: 0 0 8px;
+  color: #ddd;
+  font-size: 14px;
+}
+
+.ai-privacy-notice small {
+  color: #999;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.ai-privacy-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  margin-top: 14px;
+
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.ai-privacy-check input {
+  width: 16px;
+  height: 16px;
+  accent-color: white;
+  cursor: pointer;
+}

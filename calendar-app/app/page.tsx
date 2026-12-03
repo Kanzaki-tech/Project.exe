@@ -86,6 +86,7 @@ export default function Home() {
   const [isDeadlineOpen, setIsDeadlineOpen] = useState(false);
   const [isAiOpen, setIsAiOpen] = useState(false);
   const [aiInput, setAiInput] = useState("");
+  const [aiPrivacyAccepted, setAiPrivacyAccepted] = useState(false);
   const [aiSchedules, setAiSchedules] = useState<AiSchedule[]>([]);
   const [isDeadlineClosing, setIsDeadlineClosing] = useState(false);
   const [isModalClosing, setIsModalClosing] = useState(false);
@@ -563,6 +564,7 @@ export default function Home() {
         },
         body: JSON.stringify({
           text: aiInput,
+          privacyAccepted: aiPrivacyAccepted,
         }),
       });
 
@@ -1329,10 +1331,30 @@ export default function Home() {
 
             <textarea
               value={aiInput}
-              onChange={(e) => setAiInput(e.target.value)}
+              onChange={(e) => {
+                setAiInput(e.target.value);
+                setAiPrivacyAccepted(false);
+              }}
+              maxLength={1000}
               placeholder="例：来週の金曜日までにReactの基礎を終わらせたい"
             />
+            <div className="ai-privacy-notice">
+              <p>AI利用時の注意事項</p>
 
+              <small>
+                入力内容はGoogle Gemini APIへ送信されます。
+                個人情報・機密情報・センシティブな情報は 入力しないでください。
+              </small>
+
+              <label className="ai-privacy-check">
+                <input
+                  type="checkbox"
+                  checked={aiPrivacyAccepted}
+                  onChange={(e) => setAiPrivacyAccepted(e.target.checked)}
+                />
+                注意事項を確認しました
+              </label>
+            </div>
             <button
               className="ai-generate-button"
               onClick={generateAiSchedule}
@@ -1448,7 +1470,7 @@ export default function Home() {
               <button
                 className="ai-generate-button"
                 onClick={saveAiSchedules}
-                disabled={isAiGenerating || isAiSaving}
+                disabled={isAiGenerating || isAiSaving || !aiPrivacyAccepted}
               >
                 {isAiSaving
                   ? "SAVING..."
@@ -1551,9 +1573,12 @@ export default function Home() {
       >
         DEADLINES
       </button>
-      <button className="ai-button" onClick={() => setIsAiOpen(true)}>
-        ✦ AI ADD
-      </button>
+      {(process.env.NODE_ENV !== "production" ||
+        process.env.NEXT_PUBLIC_AI_PUBLIC_ENABLED === "true") && (
+        <button className="ai-button" onClick={() => setIsAiOpen(true)}>
+          ✦ AI ADD
+        </button>
+      )}
 
       {isTimePickerOpen && (
         <div className="time-picker-overlay">

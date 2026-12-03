@@ -6,7 +6,10 @@ import { createClient } from "@supabase/supabase-js";
 
 export async function POST(request: Request) {
   // 現段階では開発環境のみ許可
-  if (process.env.NODE_ENV === "production") {
+  if (
+  process.env.NODE_ENV === "production" &&
+  process.env.AI_PUBLIC_ENABLED !== "true"
+) {
     return NextResponse.json(
       { error: "開発環境専用のAPIです" },
       { status: 403 },
@@ -68,6 +71,12 @@ export async function POST(request: Request) {
   }
 
   const body = await request.json();
+  if (body?.privacyAccepted !== true) {
+  return NextResponse.json(
+    { error: "AI利用時の注意事項を確認してください" },
+    { status: 400 }
+  );
+}
 
     if (typeof body.text !== "string" || !body.text.trim()) {
       return NextResponse.json(
