@@ -219,7 +219,7 @@ body {
 .day-modal {
   position: relative;
 
-  width: min(90%, 520px);
+  width: min(100%, 640px);
   padding: 40px;
 
   background: rgba(15, 15, 15, 0.92);
@@ -231,6 +231,8 @@ body {
     inset 0 1px 0 rgba(255, 255, 255, 0.05);
 
   animation: modalShow 0.35s ease;
+  box-sizing: border-box;
+  padding: 28px 32px;
 }
 
 @keyframes modalShow {
@@ -942,6 +944,7 @@ body {
   box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7);
 
   animation: aiModalOpen 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @keyframes aiModalOpen {
@@ -1790,10 +1793,10 @@ body {
 }
 
 .day-modal {
-  width: min(100%, 540px);
+  width: min(100%, 640px);
   box-sizing: border-box;
 
-  padding: 24px 28px;
+  padding: 28px 32px;
 
   background: #111111;
   border: 1px solid #303030;
@@ -2087,4 +2090,206 @@ textarea.ai-preview-input {
 .ai-preview-item-top {
   gap: 10px;
   margin-bottom: 12px;
+}
+.ai-modal-expanded {
+  width: min(960px, 90vw);
+}
+.ai-preview {
+  animation: aiPreviewAppear 0.5s ease both;
+}
+
+@keyframes aiPreviewAppear {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.ai-preview-detail-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.ai-preview-detail-row .ai-preview-field {
+  margin-top: 0;
+  min-width: 0;
+}
+.ai-wheel {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.ai-wheel-track {
+  height: 200px;
+  padding: 80px 0;
+  box-sizing: border-box;
+
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+}
+
+.ai-wheel-track::-webkit-scrollbar {
+  display: none;
+}
+
+.ai-wheel-option {
+  display: block;
+  width: 100%;
+  height: 40px;
+
+  border: none;
+  background: transparent;
+  color: #666;
+
+  font-family: inherit;
+  font-size: 22px;
+
+  scroll-snap-align: center;
+  cursor: pointer;
+}
+
+.ai-wheel-option.active {
+  color: white;
+  font-weight: 600;
+}
+
+.ai-wheel::after {
+  content: "";
+  position: absolute;
+  top: 80px;
+  left: 0;
+  right: 0;
+  height: 40px;
+  box-sizing: border-box;
+
+  border-top: 1px solid #555;
+  border-bottom: 1px solid #555;
+  border-radius: 8px;
+
+  pointer-events: none;
+}
+.day-modal input[type="text"] {
+  min-height: 56px;
+  font-size: 17px;
+  padding: 16px 18px;
+}
+/* DAILY RECORD - 入力ボタンのサイズ調整 */
+
+.day-modal .time-picker-button,
+.day-modal .status-option {
+  min-height: 56px;
+  padding: 16px 18px;
+  font-size: 16px;
+  box-sizing: border-box;
+}
+
+/* 時刻選択アイコン */
+.day-modal .time-picker-icon {
+  font-size: 24px;
+}
+
+/* 各項目のラベル */
+.day-modal .input-label {
+  font-size: 14px;
+  margin-bottom: 12px;
+}
+/* ==============================
+   LOGIN INTRO
+============================== */
+
+.login-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: #080808;
+
+  animation: loginIntroOverlay 2.6s ease forwards;
+}
+
+.login-intro h1 {
+  margin: 0;
+  font-size: clamp(64px, 12vw, 144px);
+  font-weight: 500;
+  letter-spacing: 0.05em;
+
+  animation: loginIntroTitle 2s ease forwards;
+}
+
+/* タイトルの出現と消失 */
+
+@keyframes loginIntroTitle {
+  0% {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  35%,
+  60% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+}
+
+/* 背景のフェードアウト */
+
+@keyframes loginIntroOverlay {
+  0%,
+  45% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+/* カレンダーの出現 */
+
+.login-intro-active > .calendar-header,
+.login-intro-active > .weekdays,
+.login-intro-active > .calendar-grid {
+  animation: calendarReveal 1.4s ease 1.2s both;
+}
+
+@keyframes calendarReveal {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* アニメーションを減らす設定への対応 */
+
+@media (prefers-reduced-motion: reduce) {
+  .login-intro {
+    display: none;
+  }
+
+  .login-intro-active > .calendar-header,
+  .login-intro-active > .weekdays,
+  .login-intro-active > .calendar-grid {
+    animation: none;
+  }
 }

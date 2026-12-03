@@ -1,7 +1,7 @@
 "use client";
 
 import { shipporiMincho } from "./fonts";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "../lib/supabase";
 
@@ -13,6 +13,60 @@ type AiSchedule = {
   event_time: string;
   end_time: string;
 };
+
+function AiTimeWheel({
+  count,
+  value,
+  onChange,
+  label,
+}: {
+  count: number;
+  value: number;
+  onChange: (value: number) => void;
+  label: string;
+}) {
+  const wheelRef = useRef<HTMLDivElement>(null);
+  const initialValue = useRef(value);
+
+  useEffect(() => {
+    if (wheelRef.current) {
+      wheelRef.current.scrollTop = initialValue.current * 40;
+    }
+  }, []);
+
+  return (
+    <div className="ai-wheel">
+      <div
+        ref={wheelRef}
+        className="ai-wheel-track"
+        aria-label={label}
+        tabIndex={0}
+        onScroll={(e) => {
+          const index = Math.round(e.currentTarget.scrollTop / 40);
+
+          onChange(Math.max(0, Math.min(count - 1, index)));
+        }}
+      >
+        {Array.from({ length: count }, (_, i) => (
+          <button
+            type="button"
+            key={i}
+            className={`ai-wheel-option ${value === i ? "active" : ""}`}
+            onClick={() => {
+              wheelRef.current?.scrollTo({
+                top: i * 40,
+                behavior: "auto",
+              });
+              onChange(i);
+            }}
+          >
+            {String(i).padStart(2, "0")}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export default function Home() {
   const [currentDate, setCurrentDate] = useState(new Date());
@@ -36,6 +90,7 @@ export default function Home() {
   const [isDeadlineClosing, setIsDeadlineClosing] = useState(false);
   const [isModalClosing, setIsModalClosing] = useState(false);
   const [user, setUser] = useState<User | null>(null);
+  const [showLoginIntro, setShowLoginIntro] = useState(false);
   const [isSignUp, setIsSignUp] = useState(false);
   const [authError, setAuthError] = useState("");
   const [authMessage, setAuthMessage] = useState("");
@@ -43,6 +98,17 @@ export default function Home() {
   const [isAiSaving, setIsAiSaving] = useState(false);
   const [isAiGenerating, setIsAiGenerating] = useState(false);
   const [aiError, setAiError] = useState("");
+  const isLoggedIn = user !== null;
+
+  useEffect(() => {
+    if (!isLoggedIn || !showLoginIntro) return;
+
+    const timer = setTimeout(() => {
+      setShowLoginIntro(false);
+    }, 2600);
+
+    return () => clearTimeout(timer);
+  }, [isLoggedIn, showLoginIntro]);
   useEffect(() => {
     const getCurrentUser = async () => {
       const {
@@ -457,10 +523,21 @@ export default function Home() {
     setAiSchedules([]);
 
     try {
+      const {
+        data: { session },
+        error: sessionError,
+      } = await supabase.auth.getSession();
+
+      if (sessionError || !session) {
+        setAiError("ログインしてください");
+        return;
+      }
+
       const response = await fetch("/api/ai", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          Authorization: `Bearer ${session.access_token}`,
         },
         body: JSON.stringify({
           text: aiInput,
@@ -608,18 +685,30 @@ export default function Home() {
     console.log("新規登録成功:", data);
   };
   const signIn = async () => {
-    const { data, error } = await supabase.auth.signInWithPassword({
-      email: email,
-      password: password,
-    });
+    if (showLoginIntro) return;
 
-    if (error) {
-      console.error("ログインエラー:", error);
-      setAuthError("メールアドレスまたはパスワードが違います");
-      return;
+    setShowLoginIntro(true);
+    setAuthError("");
+
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
+
+      if (error || !data.user) {
+        setShowLoginIntro(false);
+        setAuthError("メールアドレスまたはパスワードが違います");
+        return;
+      }
+
+      setUser(data.user);
+
+      console.log("ログイン成功");
+    } catch (error) {
+      setShowLoginIntro(false);
+      setAuthError("通信エラーが発生しました");
     }
-
-    console.log("ログイン成功:", data);
   };
   const signOut = async () => {
     const { error } = await supabase.auth.signOut();
@@ -771,7 +860,17 @@ export default function Home() {
     );
   }
   return (
-    <main className={`calendar-page ${shipporiMincho.className}`}>
+    <main
+      className={`calendar-page ${shipporiMincho.className} ${
+        showLoginIntro ? "login-intro-active" : ""
+      }`}
+    >
+      {showLoginIntro && (
+        <div className="login-intro">
+          <h1>Calendar</h1>
+        </div>
+      )}
+
       <header className="calendar-header">
         <div className="calendar-header-top">
           <div className="header-left">
@@ -1170,7 +1269,12 @@ export default function Home() {
       )}
       {isAiOpen && (
         <div className="ai-modal-overlay" onClick={() => setIsAiOpen(false)}>
-          <div className="ai-modal" onClick={(e) => e.stopPropagation()}>
+          <div
+            className={`ai-modal ${
+              aiSchedules.length > 0 ? "ai-modal-expanded" : ""
+            }`}
+            onClick={(e) => e.stopPropagation()}
+          >
             <button
               className="ai-modal-close"
               onClick={() => setIsAiOpen(false)}
@@ -1274,30 +1378,31 @@ export default function Home() {
                         />
                       </label>
                     </div>
+                    <div className="ai-preview-detail-row">
+                      <label className="ai-preview-field">
+                        メモ
+                        <textarea
+                          className="ai-preview-input"
+                          value={schedule.memo}
+                          onChange={(e) =>
+                            updateAiSchedule(index, "memo", e.target.value)
+                          }
+                          disabled={isAiSaving || isAiGenerating}
+                        />
+                      </label>
 
-                    <label className="ai-preview-field">
-                      メモ
-                      <textarea
-                        className="ai-preview-input"
-                        value={schedule.memo}
-                        onChange={(e) =>
-                          updateAiSchedule(index, "memo", e.target.value)
-                        }
-                        disabled={isAiSaving || isAiGenerating}
-                      />
-                    </label>
-
-                    <label className="ai-preview-field">
-                      目標
-                      <textarea
-                        className="ai-preview-input"
-                        value={schedule.goal}
-                        onChange={(e) =>
-                          updateAiSchedule(index, "goal", e.target.value)
-                        }
-                        disabled={isAiSaving || isAiGenerating}
-                      />
-                    </label>
+                      <label className="ai-preview-field">
+                        目標
+                        <textarea
+                          className="ai-preview-input"
+                          value={schedule.goal}
+                          onChange={(e) =>
+                            updateAiSchedule(index, "goal", e.target.value)
+                          }
+                          disabled={isAiSaving || isAiGenerating}
+                        />
+                      </label>
+                    </div>
                   </div>
                 ))}
               </div>

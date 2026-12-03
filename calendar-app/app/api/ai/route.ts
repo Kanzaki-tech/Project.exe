@@ -1,5 +1,6 @@
 import { GoogleGenAI } from "@google/genai";
 import { NextResponse } from "next/server";
+import { createClient } from "@supabase/supabase-js";
 
 export async function POST(request: Request) {
   // 現段階では開発環境のみ許可
@@ -20,7 +21,51 @@ export async function POST(request: Request) {
   }
 
   try {
-    const body = await request.json();
+  const authorization = request.headers.get("Authorization");
+  const token = authorization?.match(/^Bearer\s+(\S+)$/i)?.[1];
+
+  if (!token) {
+    return NextResponse.json(
+      { error: "認証が必要です" },
+      { status: 401 },
+    );
+  }
+
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const publishableKey =
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+
+  if (!supabaseUrl || !publishableKey) {
+    return NextResponse.json(
+      { error: "サーバーの設定エラーです" },
+      { status: 500 },
+    );
+  }
+
+  const supabaseAuth = createClient(
+    supabaseUrl,
+    publishableKey,
+    {
+      auth: {
+        persistSession: false,
+        autoRefreshToken: false,
+      },
+    },
+  );
+
+  const {
+    data: { user },
+    error: authError,
+  } = await supabaseAuth.auth.getUser(token);
+
+  if (authError || !user) {
+    return NextResponse.json(
+      { error: "認証に失敗しました" },
+      { status: 401 },
+    );
+  }
+
+  const body = await request.json();
 
     if (typeof body.text !== "string" || !body.text.trim()) {
       return NextResponse.json(
