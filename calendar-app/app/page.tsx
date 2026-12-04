@@ -14,6 +14,41 @@ type AiSchedule = {
   end_time: string;
 };
 
+type Reminder = {
+  unit: "days" | "hours" | "minutes";
+  value: number;
+  time?: string | null;
+};
+
+function getRecordReminders(record: {
+  reminders: Reminder[] | null;
+  reminder_unit: string | null;
+  reminder_value: number | null;
+  reminder_time: string | null;
+}): Reminder[] {
+  if (record.reminders !== null) {
+    return record.reminders;
+  }
+
+  const unit = record.reminder_unit;
+  const value = record.reminder_value;
+
+  if (
+    (unit !== "days" && unit !== "hours" && unit !== "minutes") ||
+    value === null
+  ) {
+    return [];
+  }
+
+  return [
+    {
+      unit,
+      value,
+      time: record.reminder_time,
+    },
+  ];
+}
+
 function AiTimeWheel({
   count,
   value,
@@ -72,9 +107,7 @@ export default function Home() {
   const [currentDate, setCurrentDate] = useState(new Date());
   const [selectedDay, setSelectedDay] = useState<number | null>(null);
 
-  const [dismissedHoverDay, setDismissedHoverDay] = useState<string | null>(
-    null,
-  );
+  const [activeHoverDay, setActiveHoverDay] = useState<string | null>(null);
 
   const [selectedRecordId, setSelectedRecordId] = useState<string | null>(null);
   const [searchText, setSearchText] = useState("");
@@ -101,7 +134,10 @@ export default function Home() {
   const [aiError, setAiError] = useState("");
   const isLoggedIn = user !== null;
   const [isAuthReady, setIsAuthReady] = useState(false);
-
+  const [reminders, setReminders] = useState<Reminder[]>([]);
+  const [monthDirection, setMonthDirection] = useState<"prev" | "next" | null>(
+    null,
+  );
   useEffect(() => {
     if (!isLoggedIn || !showLoginIntro) return;
 
@@ -195,6 +231,7 @@ export default function Home() {
           reminder_unit: string | null;
           reminder_value: number | null;
           reminder_time: string | null;
+          reminders: Reminder[] | null;
           end_time: string | null;
         }[]
       > = {};
@@ -216,6 +253,7 @@ export default function Home() {
           reminder_unit: record.reminder_unit,
           reminder_value: record.reminder_value,
           reminder_time: record.reminder_time,
+          reminders: record.reminders ?? null,
         });
       });
 
@@ -263,6 +301,7 @@ export default function Home() {
         reminder_unit: string | null;
         reminder_value: number | null;
         reminder_time: string | null;
+        reminders: Reminder[] | null;
         end_time: string | null;
       }[]
     >
@@ -270,29 +309,63 @@ export default function Home() {
 
   // 最初にlocalStorageから読み込む
 
+  const addReminder = () => {
+    if (
+      (reminderUnit !== "days" &&
+        reminderUnit !== "hours" &&
+        reminderUnit !== "minutes") ||
+      reminderValue === null
+    ) {
+      return;
+    }
+
+    if (reminders.length >= 5) {
+      alert("通知は最大5件まで設定できます");
+      return;
+    }
+
+    const newReminder: Reminder = {
+      unit: reminderUnit,
+      value: reminderValue,
+      time: reminderUnit === "days" ? reminderTime : null,
+    };
+
+    const isDuplicate = reminders.some(
+      (reminder) =>
+        reminder.unit === newReminder.unit &&
+        reminder.value === newReminder.value &&
+        (reminder.time?.slice(0, 5) ?? null) ===
+          (newReminder.time?.slice(0, 5) ?? null),
+    );
+
+    if (isDuplicate) {
+      alert("この通知タイミングは設定済みです");
+      return;
+    }
+
+    setReminders((prev) => [...prev, newReminder]);
+    setIsReminderPickerOpen(false);
+  };
+
   const saveRecord = async () => {
     if (selectedDay === null) return;
 
-    if (reminderUnit !== null) {
-      if (
-        reminderValue === null ||
-        !Number.isInteger(reminderValue) ||
-        reminderValue < 1
-      ) {
+    for (const reminder of reminders) {
+      if (!Number.isInteger(reminder.value) || reminder.value < 1) {
         alert("通知までの数値は1以上の整数で入力してください");
         return;
       }
 
       if (
-        (reminderUnit === "hours" || reminderUnit === "minutes") &&
+        (reminder.unit === "hours" || reminder.unit === "minutes") &&
         !eventTime
       ) {
-        alert("時間前・分前の通知には予定の開始時刻が必要です");
+        alert("予定の開始時刻を設定してください");
         return;
       }
 
-      if (reminderUnit === "days" && !reminderTime) {
-        alert("通知する時刻を入力してください");
+      if (reminder.unit === "days" && !reminder.time) {
+        alert("通知する時刻を設定してください");
         return;
       }
     }
@@ -322,9 +395,10 @@ export default function Home() {
       reminder_days: null,
       event_time: eventTime || null,
       end_time: endTime || null,
-      reminder_unit: reminderUnit,
-      reminder_value: reminderValue,
-      reminder_time: reminderUnit === "days" ? reminderTime : null,
+      reminder_unit: null,
+      reminder_value: null,
+      reminder_time: null,
+      reminders: reminders,
     };
 
     const { data, error } =
@@ -407,10 +481,14 @@ export default function Home() {
   };
 
   const previousMonth = () => {
+    setActiveHoverDay(null);
+    setMonthDirection("prev");
     setCurrentDate(new Date(year, month - 1, 1));
   };
 
   const nextMonth = () => {
+    setActiveHoverDay(null);
+    setMonthDirection("next");
     setCurrentDate(new Date(year, month + 1, 1));
   };
 
@@ -451,6 +529,7 @@ export default function Home() {
     dateKey = getDateKey(day),
     recordId?: string,
   ) => {
+    setActiveHoverDay(null);
     const dayRecords = records[dateKey] ?? [];
 
     const record = recordId
@@ -472,6 +551,7 @@ export default function Home() {
       setReminderUnit(record.reminder_unit);
       setReminderValue(record.reminder_value);
       setReminderTime(record.reminder_time ?? "09:00");
+      setReminders(getRecordReminders(record));
     } else {
       setTitle("");
       setMemo("");
@@ -483,6 +563,7 @@ export default function Home() {
       setReminderUnit(null);
       setReminderValue(null);
       setReminderTime("09:00");
+      setReminders([]);
     }
 
     setSelectedDay(day);
@@ -893,7 +974,7 @@ export default function Home() {
     >
       {showLoginIntro && (
         <div className="login-intro">
-          <h1>Calendar</h1>
+          <h1>Vela・Nova</h1>
         </div>
       )}
 
@@ -972,7 +1053,17 @@ export default function Home() {
         <div>FRI</div>
         <div>SAT</div>
       </div>
-      <div className="calendar-grid">
+      <div
+        key={`${year}-${month}`}
+        className={`calendar-grid ${
+          monthDirection ? `month-slide-${monthDirection}` : ""
+        }`}
+        onAnimationEnd={(e) => {
+          if (e.target === e.currentTarget) {
+            setMonthDirection(null);
+          }
+        }}
+      >
         {Array.from({ length: firstDay }).map((_, index) => (
           <div
             className="calendar-day empty-day"
@@ -999,6 +1090,7 @@ export default function Home() {
               className={`calendar-day
     ${isToday(day) ? "today" : ""}
     ${!isMatch ? "search-hidden" : ""}
+    ${activeHoverDay === getDateKey(day) ? "preview-open" : ""}
   `}
               key={day}
               style={{
@@ -1006,8 +1098,13 @@ export default function Home() {
                   ? getRippleDelay(firstDay + day - 1)
                   : undefined,
               }}
-              onClick={() => openDay(day)}
-              onMouseLeave={() => setDismissedHoverDay(null)}
+              onClick={() => {
+                if (dayRecords.length > 0) {
+                  setActiveHoverDay(getDateKey(day));
+                } else {
+                  openDay(day);
+                }
+              }}
             >
               <span>{day}</span>
 
@@ -1037,8 +1134,9 @@ export default function Home() {
 
                   <div
                     className={`hover-card ${
-                      dismissedHoverDay === getDateKey(day) ? "dismissed" : ""
+                      activeHoverDay === getDateKey(day) ? "is-open" : ""
                     }`}
+                    onClick={(e) => e.stopPropagation()}
                   >
                     <p className="hover-date">
                       {year} / {month + 1} / {day}
@@ -1094,10 +1192,22 @@ export default function Home() {
                     <div className="hover-card-actions">
                       <button
                         type="button"
+                        className="hover-card-edit"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setActiveHoverDay(null);
+                          openDay(day);
+                        }}
+                      >
+                        EDIT
+                      </button>
+
+                      <button
+                        type="button"
                         className="hover-card-ok"
                         onClick={(e) => {
                           e.stopPropagation();
-                          setDismissedHoverDay(getDateKey(day));
+                          setActiveHoverDay(null);
                         }}
                       >
                         OK
@@ -1142,6 +1252,7 @@ export default function Home() {
                       setReminderUnit(record.reminder_unit);
                       setReminderValue(record.reminder_value);
                       setReminderTime(record.reminder_time ?? "09:00");
+                      setReminders(getRecordReminders(record));
                       setEndTime(record.end_time ?? "");
                     }}
                   >
@@ -1169,6 +1280,7 @@ export default function Home() {
                   setReminderUnit(null);
                   setReminderValue(null);
                   setReminderTime("09:00");
+                  setReminders([]);
                 }}
               >
                 ＋ 新しい予定を追加
@@ -1252,22 +1364,48 @@ export default function Home() {
               <div className="record-field">
                 <p className="input-label">リマインダー通知</p>
 
+                <div className="reminder-list">
+                  {reminders.length === 0 && (
+                    <p className="reminder-empty">通知なし</p>
+                  )}
+
+                  {reminders.map((reminder, index) => (
+                    <div className="reminder-list-item" key={index}>
+                      <span>
+                        {reminder.unit === "days"
+                          ? `${reminder.value}日前 ${reminder.time?.slice(0, 5) ?? ""}`
+                          : reminder.unit === "hours"
+                            ? `${reminder.value}時間前`
+                            : `${reminder.value}分前`}
+                      </span>
+
+                      <button
+                        type="button"
+                        className="reminder-remove-button"
+                        onClick={() =>
+                          setReminders((prev) =>
+                            prev.filter((_, i) => i !== index),
+                          )
+                        }
+                      >
+                        ×
+                      </button>
+                    </div>
+                  ))}
+                </div>
+
                 <button
                   type="button"
                   className="time-picker-button"
-                  onClick={() => setIsReminderPickerOpen(true)}
+                  disabled={reminders.length >= 5}
+                  onClick={() => {
+                    setReminderUnit("minutes");
+                    setReminderValue(5);
+                    setReminderTime("09:00");
+                    setIsReminderPickerOpen(true);
+                  }}
                 >
-                  <span>
-                    {reminderUnit === null
-                      ? "通知なし"
-                      : reminderUnit === "days"
-                        ? `${reminderValue}日前 ${reminderTime}`
-                        : reminderUnit === "hours"
-                          ? `${reminderValue}時間前`
-                          : `${reminderValue}分前`}
-                  </span>
-
-                  <span className="time-picker-icon">♧</span>
+                  ＋ 通知を追加
                 </button>
               </div>
 
@@ -1748,7 +1886,6 @@ export default function Home() {
 
             <div className="reminder-options">
               {[
-                { value: "", label: "通知なし" },
                 { value: "days", label: "日前" },
                 { value: "hours", label: "時間前" },
                 { value: "minutes", label: "分前" },
@@ -1757,13 +1894,13 @@ export default function Home() {
                   key={option.value}
                   type="button"
                   className={
-                    (reminderUnit ?? "") === option.value
+                    reminderUnit === option.value
                       ? "reminder-option active"
                       : "reminder-option"
                   }
                   onClick={() => {
-                    setReminderUnit(option.value || null);
-                    setReminderValue(option.value ? 1 : null);
+                    setReminderUnit(option.value);
+                    setReminderValue(1);
                   }}
                 >
                   {option.label}
@@ -1875,15 +2012,23 @@ export default function Home() {
               </div>
             )}
 
-            <button
-              type="button"
-              className="time-picker-confirm"
-              onClick={() => {
-                setIsReminderPickerOpen(false);
-              }}
-            >
-              決定
-            </button>
+            <div className="reminder-picker-actions">
+              <button
+                type="button"
+                className="reminder-picker-cancel"
+                onClick={() => setIsReminderPickerOpen(false)}
+              >
+                キャンセル
+              </button>
+
+              <button
+                type="button"
+                className="time-picker-confirm"
+                onClick={addReminder}
+              >
+                決定
+              </button>
+            </div>
           </div>
         </div>
       )}
