@@ -18,9 +18,10 @@ export const processNotificationJob = async (
   const { data: claimed, error: claimError } = await supabaseAdmin
     .from("notification_jobs")
     .update({
-      status: "processing",
-      attempts,
-    })
+  status: "processing",
+  attempts,
+  processing_started_at: new Date().toISOString(),
+})
     .eq("id", job.id)
     .eq("status", "pending")
     .eq("scheduled_at", job.scheduled_at)
@@ -66,9 +67,10 @@ export const processNotificationJob = async (
   const { error: updateError } = await supabaseAdmin
     .from("notification_jobs")
     .update({
-      status,
-      sent_at: sent ? new Date().toISOString() : null,
-    })
+  status,
+  sent_at: sent ? new Date().toISOString() : null,
+  processing_started_at: null,
+})
     .eq("id", job.id)
     .eq("status", "processing")
     .eq("scheduled_at", job.scheduled_at)

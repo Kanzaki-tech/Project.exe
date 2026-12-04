@@ -20,7 +20,28 @@ export async function POST(request: Request) {
       { status: 401 },
     );
   }
+// 15分以上処理中の通知を検出
+const timeoutAt = new Date(
+  Date.now() - 15 * 60 * 1000
+).toISOString();
 
+const { error: recoveryError } = await supabaseAdmin
+  .from("notification_jobs")
+  .update({
+    status: "failed",
+    processing_started_at: null,
+  })
+  .eq("status", "processing")
+  .lt("processing_started_at", timeoutAt);
+
+if (recoveryError) {
+  console.error("通知予約の復旧エラー:", recoveryError.message);
+
+  return NextResponse.json(
+    { error: "通知予約の復旧に失敗しました" },
+    { status: 500 }
+  );
+}
   const { data, error } = await supabaseAdmin
     .from("notification_jobs")
     .select("*")
