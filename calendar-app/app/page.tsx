@@ -1056,9 +1056,16 @@ export default function Home() {
       <header className="calendar-header">
         <div className="calendar-header-top">
           <div className="header-left">
-            <button type="button" className="logout-button" onClick={signOut}>
-              LOGOUT
-            </button>
+            {(process.env.NODE_ENV !== "production" ||
+              process.env.NEXT_PUBLIC_AI_PUBLIC_ENABLED === "true") && (
+              <button
+                type="button"
+                className="ai-button"
+                onClick={() => setIsAiOpen(true)}
+              >
+                ✦ AI ADD
+              </button>
+            )}
 
             <div className="notification-menu">
               <button
@@ -1811,8 +1818,8 @@ export default function Home() {
       </button>
       {(process.env.NODE_ENV !== "production" ||
         process.env.NEXT_PUBLIC_AI_PUBLIC_ENABLED === "true") && (
-        <button className="ai-button" onClick={() => setIsAiOpen(true)}>
-          ✦ AI ADD
+        <button type="button" className="logout-button" onClick={signOut}>
+          LOGOUT
         </button>
       )}
 

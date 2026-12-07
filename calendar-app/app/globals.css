@@ -2589,3 +2589,20 @@ textarea.ai-preview-input {
   opacity: 0.5;
   cursor: not-allowed;
 }
+/* AI ADD・LOGOUTの配置変更 */
+
+.header-left .ai-button {
+  position: static;
+  padding: 12px 18px;
+}
+
+.logout-button {
+  position: fixed;
+  right: 155px;
+  bottom: 30px;
+  z-index: 500;
+  padding: 14px 20px;
+  background: rgba(18, 18, 18, 0.9);
+  color: white;
+  backdrop-filter: blur(12px);
+}
