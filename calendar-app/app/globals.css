@@ -1689,9 +1689,11 @@ body {
   transition: 0.25s;
 }
 
-.notification-icon-button:hover {
+.notification-icon-button:hover,
+.notification-icon-button[aria-expanded="true"] {
   background: white;
   color: #080808;
+  border-color: white;
 }
 
 .notification-dropdown {
@@ -2611,4 +2613,28 @@ textarea.ai-preview-input {
   background: rgba(18, 18, 18, 0.9);
   color: white;
   backdrop-filter: blur(12px);
+}
+/* 通知メニューの開閉アニメーション */
+
+.notification-dropdown {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+
+  transform: translateY(-12px) scale(0.94);
+  transform-origin: top left;
+
+  transition:
+    opacity 0.35s ease,
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0.35s;
+}
+
+.notification-dropdown.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+
+  transform: translateY(0) scale(1);
+  transition-delay: 0s;
 }

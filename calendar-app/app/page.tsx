@@ -129,6 +129,24 @@ export default function Home() {
   const [authError, setAuthError] = useState("");
   const [authMessage, setAuthMessage] = useState("");
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
+  useEffect(() => {
+    if (!isNotificationOpen) return;
+
+    const handleOutsideClick = (event: PointerEvent) => {
+      if (
+        event.target instanceof Element &&
+        !event.target.closest(".notification-menu")
+      ) {
+        setIsNotificationOpen(false);
+      }
+    };
+
+    document.addEventListener("pointerdown", handleOutsideClick);
+
+    return () => {
+      document.removeEventListener("pointerdown", handleOutsideClick);
+    };
+  }, [isNotificationOpen]);
   const [emailPreference, setEmailPreference] = useState<{
     userId: string;
     enabled: boolean;
@@ -1078,42 +1096,45 @@ export default function Home() {
                 🔔
               </button>
 
-              {isNotificationOpen && (
-                <div className="notification-dropdown">
-                  <p className="notification-dropdown-title">通知設定</p>
+              <div
+                className={`notification-dropdown ${
+                  isNotificationOpen ? "is-open" : ""
+                }`}
+                inert={!isNotificationOpen}
+              >
+                <p className="notification-dropdown-title">通知設定</p>
 
-                  <button type="button" onClick={requestNotificationPermission}>
-                    通知を有効にする
-                  </button>
+                <button type="button" onClick={requestNotificationPermission}>
+                  通知を有効にする
+                </button>
 
-                  <button type="button" onClick={subscribeToPush}>
-                    Push購読を登録
-                  </button>
-                  {process.env.NODE_ENV === "development" && (
-                    <div className="email-notification-setting">
-                      <span>メール通知</span>
+                <button type="button" onClick={subscribeToPush}>
+                  Push購読を登録
+                </button>
+                {process.env.NODE_ENV === "development" && (
+                  <div className="email-notification-setting">
+                    <span>メール通知</span>
 
-                      <button
-                        type="button"
-                        role="switch"
-                        aria-label="メール通知"
-                        aria-checked={
-                          emailPreference?.userId === user.id &&
-                          emailPreference?.enabled === true
-                        }
-                        className="email-notification-switch"
-                        disabled={
-                          emailPreference?.userId !== user.id ||
-                          isEmailPreferenceSaving
-                        }
-                        onClick={toggleEmailNotification}
-                      >
-                        <span className="email-switch-knob" />
-                      </button>
-                    </div>
-                  )}
-                </div>
-              )}
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-label="メール通知"
+                      aria-checked={
+                        emailPreference?.userId === user.id &&
+                        emailPreference?.enabled === true
+                      }
+                      className="email-notification-switch"
+                      disabled={
+                        emailPreference?.userId !== user.id ||
+                        isEmailPreferenceSaving
+                      }
+                      onClick={toggleEmailNotification}
+                    >
+                      <span className="email-switch-knob" />
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
           <h1>Calendar</h1>
