@@ -20,19 +20,9 @@ export async function POST(request: Request) {
       { status: 401 },
     );
   }
-// 15分以上処理中の通知を検出
-const timeoutAt = new Date(
-  Date.now() - 15 * 60 * 1000
-).toISOString();
-
+// 異常終了した通知を復旧する
 const { error: recoveryError } = await supabaseAdmin
-  .from("notification_jobs")
-  .update({
-    status: "failed",
-    processing_started_at: null,
-  })
-  .eq("status", "processing")
-  .lt("processing_started_at", timeoutAt);
+  .rpc("recover_stale_notification_jobs");
 
 if (recoveryError) {
   console.error("通知予約の復旧エラー:", recoveryError.message);
@@ -42,13 +32,28 @@ if (recoveryError) {
     { status: 500 }
   );
 }
-  const { data, error } = await supabaseAdmin
-    .from("notification_jobs")
-    .select("*")
-    .eq("status", "pending")
-    .lte("scheduled_at", new Date().toISOString())
-    .order("scheduled_at", { ascending: true })
-    .limit(20);
+  const jobId = new URL(request.url).searchParams.get("jobId");
+
+if (jobId !== null && process.env.NODE_ENV !== "development") {
+  return NextResponse.json(
+    { error: "開発環境専用の機能です" },
+    { status: 403 }
+  );
+}
+
+let query = supabaseAdmin
+  .from("notification_jobs")
+  .select("*")
+  .eq("status", "pending")
+  .lte("scheduled_at", new Date().toISOString());
+
+if (jobId !== null) {
+  query = query.eq("id", jobId);
+}
+
+const { data, error } = await query
+  .order("scheduled_at", { ascending: true })
+  .limit(20);
 
   if (error) {
     console.error("通知予約取得エラー:", error.message);

@@ -4,7 +4,8 @@ import { Resend } from "resend";
 export async function sendEmail(
   to: string,
   subject: string,
-  text: string
+  text: string,
+  idempotencyKey?: string
 ) {
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.RESEND_FROM;
@@ -19,12 +20,15 @@ export async function sendEmail(
 
   const resend = new Resend(apiKey);
 
-  const { data, error } = await resend.emails.send({
+  const { data, error } = await resend.emails.send(
+  {
     from,
     to,
     subject,
     text,
-  });
+  },
+  idempotencyKey ? { idempotencyKey } : undefined
+);
 
   if (error || !data) {
   console.error("Resendエラー:", error?.name, error?.message);

@@ -1,6 +1,7 @@
 import "server-only";
 import { supabaseAdmin } from "./supabaseAdmin";
 import { sendWebPush } from "./webPush";
+import { sendReminderEmail } from "./sendReminderEmail";
 
 type NotificationJob = {
   id: string;
@@ -19,6 +20,9 @@ export const processNotificationJob = async (
     .from("notification_jobs")
     .update({
   status: "processing",
+  push_status: "processing",
+  email_status: null,
+  email_message_id: null,
   attempts,
   processing_started_at: new Date().toISOString(),
 })
@@ -72,22 +76,59 @@ if (sent) {
   }
 
   // 通知結果を保存する
-  const status = sent ? "sent" : "failed";
-
-  const { error: updateError } = await supabaseAdmin
+const { data: recordedPush, error: pushUpdateError } =
+  await supabaseAdmin
     .from("notification_jobs")
     .update({
-  status,
-  push_status: pushStatus,
-  sent_at: sent ? new Date().toISOString() : null,
-  processing_started_at: null,
-})
+      push_status: pushStatus,
+      email_status: "processing",
+      sent_at: sent ? new Date().toISOString() : null,
+    })
     .eq("id", job.id)
     .eq("status", "processing")
     .eq("scheduled_at", job.scheduled_at)
-    .eq("attempts", attempts);
+    .eq("attempts", attempts)
+    .select("id")
+    .maybeSingle();
 
-  if (updateError) throw updateError;
+if (pushUpdateError) throw pushUpdateError;
+if (!recordedPush) return "skipped";
+  // メール通知
+let emailMessageId: string | null = null;
 
-  return status;
+let emailStatus: "sent" | "skipped" | "unknown" = "skipped";
+
+try {
+  emailMessageId = await sendReminderEmail(job);
+
+  if (emailMessageId) {
+    emailStatus = "sent";
+  }
+} catch {
+  emailStatus = "unknown";
+  console.error("メール通知処理でエラーが発生しました");
+}
+
+// 通知結果を保存する
+const status =
+  sent || emailMessageId !== null ? "sent" : "failed";
+
+const { error: updateError } = await supabaseAdmin
+  .from("notification_jobs")
+  .update({
+    status,
+    push_status: pushStatus,
+    email_status: emailStatus,
+    email_message_id: emailMessageId,
+    sent_at: status === "sent" ? new Date().toISOString() : null,
+    processing_started_at: null,
+  })
+  .eq("id", job.id)
+  .eq("status", "processing")
+  .eq("scheduled_at", job.scheduled_at)
+  .eq("attempts", attempts);
+
+if (updateError) throw updateError;
+
+return status;
 };
