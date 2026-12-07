@@ -10,8 +10,12 @@ export async function sendEmail(
   const from = process.env.RESEND_FROM;
 
   if (!apiKey || !from) {
-    throw new Error("Resendの環境変数が設定されていません");
-  }
+  console.error("環境変数の確認:", {
+    apiKey: Boolean(apiKey),
+    from: Boolean(from),
+  });
+  throw new Error("Resendの環境変数が設定されていません");
+}
 
   const resend = new Resend(apiKey);
 
@@ -23,8 +27,9 @@ export async function sendEmail(
   });
 
   if (error || !data) {
-    throw new Error("メールの送信に失敗しました");
-  }
+  console.error("Resendエラー:", error?.name, error?.message);
+  throw new Error("メールの送信に失敗しました");
+}
 
   return data.id;
 }

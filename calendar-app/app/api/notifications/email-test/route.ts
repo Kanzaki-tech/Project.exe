@@ -43,10 +43,15 @@ export async function POST(request: Request) {
       success: true,
       id,
     });
-  } catch {
-    return NextResponse.json(
-      { error: "メール送信に失敗しました" },
-      { status: 500 }
-    );
-  }
+  } catch (error) {
+  console.error(
+    "メール送信エラー:",
+    error instanceof Error ? error.message : "不明なエラー"
+  );
+
+  return NextResponse.json(
+    { error: "メール送信に失敗しました" },
+    { status: 500 }
+  );
+}
 }
