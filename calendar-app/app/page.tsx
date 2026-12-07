@@ -158,6 +158,20 @@ export default function Home() {
   const isLoggedIn = user !== null;
   const [isAuthReady, setIsAuthReady] = useState(false);
   const [reminders, setReminders] = useState<Reminder[]>([]);
+  const [exitingReminders, setExitingReminders] = useState<Reminder[]>([]);
+
+  const isClearingReminders =
+    reminders.length === 0 && exitingReminders.length > 0;
+
+  useEffect(() => {
+    if (exitingReminders.length === 0) return;
+
+    const timer = setTimeout(() => {
+      setExitingReminders([]);
+    }, 350);
+
+    return () => clearTimeout(timer);
+  }, [exitingReminders]);
   const [monthDirection, setMonthDirection] = useState<"prev" | "next" | null>(
     null,
   );
@@ -1406,6 +1420,10 @@ export default function Home() {
                   setReminderUnit(null);
                   setReminderValue(null);
                   setReminderTime("09:00");
+                  if (reminders.length > 0) {
+                    setExitingReminders(reminders);
+                  }
+
                   setReminders([]);
                 }}
               >
@@ -1490,34 +1508,41 @@ export default function Home() {
               <div className="record-field">
                 <p className="input-label">リマインダー通知</p>
 
-                <div className="reminder-list">
-                  {reminders.length === 0 && (
+                <div
+                  className={`reminder-list ${
+                    isClearingReminders ? "clearing" : ""
+                  }`}
+                  inert={isClearingReminders}
+                >
+                  {reminders.length === 0 && !isClearingReminders && (
                     <p className="reminder-empty">通知なし</p>
                   )}
 
-                  {reminders.map((reminder, index) => (
-                    <div className="reminder-list-item" key={index}>
-                      <span>
-                        {reminder.unit === "days"
-                          ? `${reminder.value}日前 ${reminder.time?.slice(0, 5) ?? ""}`
-                          : reminder.unit === "hours"
-                            ? `${reminder.value}時間前`
-                            : `${reminder.value}分前`}
-                      </span>
+                  {(isClearingReminders ? exitingReminders : reminders).map(
+                    (reminder, index) => (
+                      <div className="reminder-list-item" key={index}>
+                        <span>
+                          {reminder.unit === "days"
+                            ? `${reminder.value}日前 ${reminder.time?.slice(0, 5) ?? ""}`
+                            : reminder.unit === "hours"
+                              ? `${reminder.value}時間前`
+                              : `${reminder.value}分前`}
+                        </span>
 
-                      <button
-                        type="button"
-                        className="reminder-remove-button"
-                        onClick={() =>
-                          setReminders((prev) =>
-                            prev.filter((_, i) => i !== index),
-                          )
-                        }
-                      >
-                        ×
-                      </button>
-                    </div>
-                  ))}
+                        <button
+                          type="button"
+                          className="reminder-remove-button"
+                          onClick={() =>
+                            setReminders((prev) =>
+                              prev.filter((_, i) => i !== index),
+                            )
+                          }
+                        >
+                          ×
+                        </button>
+                      </div>
+                    ),
+                  )}
                 </div>
 
                 <button
