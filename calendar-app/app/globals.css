@@ -947,19 +947,25 @@ body {
 
   box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7);
 
-  animation: aiModalOpen 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: aiModalOpen 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: center;
   transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @keyframes aiModalOpen {
-  from {
+  0% {
     opacity: 0;
-    transform: translateY(30px) scale(0.96);
+    transform: translateY(20px) scaleX(0.8);
   }
 
-  to {
+  40% {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateY(0) scaleX(0.8);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0) scaleX(1);
   }
 }
 
