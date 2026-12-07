@@ -129,6 +129,11 @@ export default function Home() {
   const [authError, setAuthError] = useState("");
   const [authMessage, setAuthMessage] = useState("");
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
+  const [emailPreference, setEmailPreference] = useState<{
+    userId: string;
+    enabled: boolean;
+  } | null>(null);
+  const [isEmailPreferenceSaving, setIsEmailPreferenceSaving] = useState(false);
   const [isAiSaving, setIsAiSaving] = useState(false);
   const [isAiGenerating, setIsAiGenerating] = useState(false);
   const [aiError, setAiError] = useState("");
@@ -286,6 +291,40 @@ export default function Home() {
       console.error("Service Worker登録エラー:", error);
     });
   }, []);
+
+  const notificationUserId = user?.id;
+
+  useEffect(() => {
+    if (!notificationUserId) return;
+
+    let cancelled = false;
+
+    const fetchEmailPreference = async () => {
+      const { data, error } = await supabase
+        .from("notification_preferences")
+        .select("email_enabled")
+        .eq("user_id", notificationUserId)
+        .maybeSingle();
+
+      if (error) {
+        console.error("メール通知設定取得エラー:", error.message);
+        return;
+      }
+
+      if (!cancelled) {
+        setEmailPreference({
+          userId: notificationUserId,
+          enabled: data?.email_enabled ?? false,
+        });
+      }
+    };
+
+    fetchEmailPreference();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [notificationUserId]);
 
   const [records, setRecords] = useState<
     Record<
@@ -826,6 +865,42 @@ export default function Home() {
     console.log("ログアウト成功");
   };
 
+  const toggleEmailNotification = async () => {
+    if (
+      !user ||
+      !emailPreference ||
+      emailPreference.userId !== user.id ||
+      isEmailPreferenceSaving
+    ) {
+      return;
+    }
+
+    const userId = user.id;
+    const nextEnabled = !emailPreference.enabled;
+
+    setIsEmailPreferenceSaving(true);
+
+    try {
+      const { error } = await supabase.from("notification_preferences").upsert(
+        {
+          user_id: userId,
+          email_enabled: nextEnabled,
+        },
+        { onConflict: "user_id" },
+      );
+
+      if (error) throw error;
+
+      setEmailPreference((prev) =>
+        prev?.userId === userId ? { userId, enabled: nextEnabled } : prev,
+      );
+    } catch {
+      alert("メール通知設定の保存に失敗しました");
+    } finally {
+      setIsEmailPreferenceSaving(false);
+    }
+  };
+
   const requestNotificationPermission = async () => {
     if (!("Notification" in window)) {
       alert("このブラウザは通知に対応していません");
@@ -1007,6 +1082,29 @@ export default function Home() {
                   <button type="button" onClick={subscribeToPush}>
                     Push購読を登録
                   </button>
+                  {process.env.NODE_ENV === "development" && (
+                    <div className="email-notification-setting">
+                      <span>メール通知</span>
+
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-label="メール通知"
+                        aria-checked={
+                          emailPreference?.userId === user.id &&
+                          emailPreference?.enabled === true
+                        }
+                        className="email-notification-switch"
+                        disabled={
+                          emailPreference?.userId !== user.id ||
+                          isEmailPreferenceSaving
+                        }
+                        onClick={toggleEmailNotification}
+                      >
+                        <span className="email-switch-knob" />
+                      </button>
+                    </div>
+                  )}
                 </div>
               )}
             </div>

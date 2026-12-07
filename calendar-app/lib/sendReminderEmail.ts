@@ -48,12 +48,20 @@ export async function sendReminderEmail(job: EmailJob) {
   if (!email || !user.email_confirmed_at) return null;
 
   // テスト中は自分のメールアドレスのみ許可
-  if (
-    email.toLowerCase() !==
-    process.env.EMAIL_TEST_TO?.trim().toLowerCase()
-  ) {
-    return null;
-  }
+  const provider = process.env.EMAIL_PROVIDER ?? "resend";
+
+const allowedEmails =
+  provider === "gmail"
+    ? (process.env.EMAIL_GMAIL_TEST_RECIPIENTS ?? "").split(",")
+    : [process.env.EMAIL_TEST_TO ?? ""];
+
+if (
+  !allowedEmails
+    .map((address) => address.trim().toLowerCase())
+    .includes(email.toLowerCase())
+) {
+  return null;
+}
 
   // メール送信
   return await sendEmail(
