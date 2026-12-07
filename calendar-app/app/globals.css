@@ -2532,3 +2532,60 @@ textarea.ai-preview-input {
     animation-duration: 1ms;
   }
 }
+/* メール通知スイッチ */
+
+.email-notification-setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #333;
+
+  color: #ddd;
+  font-size: 13px;
+}
+
+.notification-dropdown button.email-notification-switch {
+  position: relative;
+  width: 46px;
+  height: 26px;
+  flex-shrink: 0;
+
+  padding: 0;
+  margin: 0;
+  border: 1px solid #555;
+  border-radius: 999px;
+  background: #333;
+
+  cursor: pointer;
+  transition: background 0.25s ease;
+}
+
+.email-switch-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: white;
+
+  transition: transform 0.25s ease;
+}
+
+.notification-dropdown .email-notification-switch[aria-checked="true"] {
+  background: #399b68;
+  border-color: #399b68;
+}
+
+.email-notification-switch[aria-checked="true"] .email-switch-knob {
+  transform: translateX(20px);
+}
+
+.email-notification-switch:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
