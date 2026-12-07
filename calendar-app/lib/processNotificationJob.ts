@@ -33,6 +33,8 @@ export const processNotificationJob = async (
 
   let sent = false;
 
+  let pushStatus: "sent" | "failed" | "skipped" = "failed";
+
   try {
     // 対象ユーザーの購読情報を取得する
     const { data: subscriptions, error } = await supabaseAdmin
@@ -55,8 +57,16 @@ export const processNotificationJob = async (
     );
 
     sent = results.some(
-      (result) => result.status === "fulfilled",
-    );
+  (result) => result.status === "fulfilled",
+);
+
+if (sent) {
+  pushStatus = "sent";
+} else if (results.length === 0) {
+  pushStatus = "skipped";
+} else {
+  pushStatus = "failed";
+}
   } catch {
     console.error("通知処理に失敗しました");
   }
@@ -68,6 +78,7 @@ export const processNotificationJob = async (
     .from("notification_jobs")
     .update({
   status,
+  push_status: pushStatus,
   sent_at: sent ? new Date().toISOString() : null,
   processing_started_at: null,
 })
