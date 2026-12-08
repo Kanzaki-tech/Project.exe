@@ -1021,8 +1021,13 @@ export default function Home() {
       console.error("Push購読エラー:", error);
     }
   };
-  if (!isAuthReady) {
-    return null;
+  if (!isAuthReady || (!user && showLoginIntro)) {
+    return (
+      <main className={`app-loading ${shipporiMincho.className}`}>
+        <div className="loading-spinner" aria-hidden="true" />
+        <p role="status">LOADING</p>
+      </main>
+    );
   }
   if (!user) {
     return (
