@@ -3186,3 +3186,64 @@ textarea.ai-preview-input {
 .preview-noise {
   border-radius: inherit;
 }
+.feedback-button {
+  left: 20px;
+  right: auto;
+}
+
+@media (max-width: 600px) {
+  .feedback-button {
+    bottom: 90px;
+  }
+}
+/* FEEDBACK MODAL */
+
+.feedback-modal {
+  width: min(560px, 90vw);
+}
+
+.feedback-categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+
+  margin: 24px 0 20px;
+}
+
+.feedback-category-button {
+  padding: 10px 16px;
+
+  border: 1px solid #333;
+  border-radius: 999px;
+
+  background: transparent;
+  color: #999;
+
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: 0.25s ease;
+}
+
+.feedback-category-button.active,
+.feedback-category-button:hover {
+  background: white;
+  color: black;
+  border-color: white;
+}
+
+.feedback-modal textarea {
+  min-height: 160px;
+}
+
+.feedback-count {
+  text-align: right;
+  color: #888;
+  font-size: 11px;
+}
+
+.feedback-notice {
+  color: #888;
+  font-size: 11px;
+  line-height: 1.6;
+}

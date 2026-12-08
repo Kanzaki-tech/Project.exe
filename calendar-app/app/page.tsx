@@ -173,7 +173,11 @@ export default function Home() {
   const [isRecordDeleting, setIsRecordDeleting] = useState(false);
   const [isTutorialOpen, setIsTutorialOpen] = useState(false);
   const [tutorialStep, setTutorialStep] = useState(0);
-
+  const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
+  const [feedbackCategory, setFeedbackCategory] = useState<
+    "bug" | "feature" | "other"
+  >("bug");
+  const [feedbackMessage, setFeedbackMessage] = useState("");
   const [tutorialTarget, setTutorialTarget] = useState<{
     selector: string;
     top: number;
@@ -2388,6 +2392,86 @@ export default function Home() {
           </aside>
         </div>
       )}
+      {isFeedbackOpen && (
+        <div
+          className="ai-modal-overlay"
+          onClick={() => setIsFeedbackOpen(false)}
+        >
+          <div
+            className="ai-modal feedback-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="feedback-title"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              className="ai-modal-close"
+              onClick={() => setIsFeedbackOpen(false)}
+            >
+              ×
+            </button>
+
+            <p className="ai-modal-label">VELA・NOVA / FEEDBACK</p>
+
+            <h2 id="feedback-title">Your feedback.</h2>
+
+            <p className="ai-modal-description">
+              より良いアプリにするために、ご意見をお聞かせください。
+            </p>
+
+            <div className="feedback-categories">
+              {[
+                { value: "bug", label: "不具合報告" },
+                { value: "feature", label: "機能の要望" },
+                { value: "other", label: "その他" },
+              ].map((category) => (
+                <button
+                  key={category.value}
+                  type="button"
+                  className={`feedback-category-button ${
+                    feedbackCategory === category.value ? "active" : ""
+                  }`}
+                  aria-pressed={feedbackCategory === category.value}
+                  onClick={() =>
+                    setFeedbackCategory(
+                      category.value as "bug" | "feature" | "other",
+                    )
+                  }
+                >
+                  {category.label}
+                </button>
+              ))}
+            </div>
+
+            <textarea
+              value={feedbackMessage}
+              onChange={(e) => setFeedbackMessage(e.target.value)}
+              maxLength={2000}
+              aria-label="フィードバック内容"
+              placeholder="ご意見・ご要望を入力してください..."
+            />
+
+            <p className="feedback-count">{feedbackMessage.length} / 2000</p>
+
+            <p className="feedback-notice">
+              個人情報やパスワードなどは入力しないでください。
+            </p>
+
+            <button type="button" className="ai-generate-button" disabled>
+              SEND FEEDBACK →
+            </button>
+          </div>
+        </div>
+      )}
+      <button
+        type="button"
+        className="deadline-button feedback-button"
+        onClick={() => setIsFeedbackOpen(true)}
+      >
+        FEEDBACK
+      </button>
+
       <button className="deadline-button" onClick={openDeadlinePanel}>
         DEADLINES
       </button>
