@@ -108,7 +108,9 @@ export default function Home() {
   const [selectedDay, setSelectedDay] = useState<number | null>(null);
 
   const [activeHoverDay, setActiveHoverDay] = useState<string | null>(null);
-
+  const [activeHoverRecordId, setActiveHoverRecordId] = useState<string | null>(
+    null,
+  );
   const [selectedRecordId, setSelectedRecordId] = useState<string | null>(null);
   const [searchText, setSearchText] = useState("");
   const [title, setTitle] = useState("");
@@ -137,6 +139,11 @@ export default function Home() {
   const [dayNoiseLines, setDayNoiseLines] = useState<typeof deadlineNoiseLines>(
     [],
   );
+  const [previewNoiseLines, setPreviewNoiseLines] = useState<
+    typeof deadlineNoiseLines
+  >([]);
+
+  const [previewNoiseRun, setPreviewNoiseRun] = useState(0);
   const [isNoiseEnabled, setIsNoiseEnabled] = useState(true);
 
   useEffect(() => {
@@ -750,6 +757,13 @@ export default function Home() {
       opacity: 0.2 + Math.random() * 0.5,
     }));
   };
+  const openRecordPreview = (date: string, recordId: string | null = null) => {
+    setPreviewNoiseLines(createNoiseLines());
+    setPreviewNoiseRun((prev) => prev + 1);
+
+    setActiveHoverRecordId(recordId);
+    setActiveHoverDay(date);
+  };
   const toggleNoise = () => {
     const next = !isNoiseEnabled;
 
@@ -760,6 +774,7 @@ export default function Home() {
       setMonthNoiseLines([]);
       setAiNoiseLines([]);
       setDayNoiseLines([]);
+      setPreviewNoiseLines([]);
     }
 
     try {
@@ -900,13 +915,14 @@ export default function Home() {
     }, 350);
   };
   const openDeadlineRecord = (date: string, recordId: string) => {
-    const [targetYear, targetMonth, targetDay] = date.split("-").map(Number);
+    if (isDeadlineClosing) return;
 
+    const [targetYear, targetMonth] = date.split("-").map(Number);
+
+    setMonthDirection(null);
     setCurrentDate(new Date(targetYear, targetMonth - 1, 1));
 
-    openDay(targetDay, date, recordId);
-
-    closeDeadlinePanel();
+    openRecordPreview(date, recordId);
   };
   const activeDeadlineRecords = Object.entries(records)
     .flatMap(([date, dayRecords]) =>
@@ -1630,7 +1646,7 @@ export default function Home() {
               }}
               onClick={() => {
                 if (dayRecords.length > 0) {
-                  setActiveHoverDay(getDateKey(day));
+                  openRecordPreview(getDateKey(day));
                 } else {
                   openDay(day);
                 }
@@ -1668,55 +1684,85 @@ export default function Home() {
                     }`}
                     onClick={(e) => e.stopPropagation()}
                   >
+                    {activeHoverDay === getDateKey(day) &&
+                      previewNoiseLines.length > 0 && (
+                        <div
+                          key={previewNoiseRun}
+                          className="deadline-noise preview-noise"
+                          aria-hidden="true"
+                        >
+                          {previewNoiseLines.map((line, index) => (
+                            <span
+                              key={index}
+                              className="deadline-noise-line"
+                              style={{
+                                top: `${line.top}%`,
+                                left: `${line.left}%`,
+                                width: `${line.width}%`,
+                                height: `${line.height}px`,
+                                animationDelay: `${line.delay}s`,
+                                animationDuration: `${line.duration}s`,
+                                backgroundColor: `rgba(255, 255, 255, ${line.opacity})`,
+                              }}
+                            />
+                          ))}
+                        </div>
+                      )}
                     <p className="hover-date">
                       {year} / {month + 1} / {day}
                     </p>
                     <div className="hover-card-content">
-                      {dayRecords.map((record) => (
-                        <div key={record.id}>
-                          <div>
-                            <p className="hover-label">タイトル：</p>
-                            <h3>{record.title}</h3>
-                          </div>
-
-                          {record.event_time && (
+                      {dayRecords
+                        .filter(
+                          (record) =>
+                            activeHoverRecordId === null ||
+                            record.id === activeHoverRecordId,
+                        )
+                        .map((record) => (
+                          <div key={record.id}>
                             <div>
-                              <p className="hover-label">予定の開始時刻：</p>
-                              <p className="hover-event-time">
-                                {record.event_time.slice(0, 5)}
-                              </p>
+                              <p className="hover-label">タイトル：</p>
+                              <h3>{record.title}</h3>
                             </div>
-                          )}
 
-                          {record.end_time && (
+                            {record.event_time && (
+                              <div>
+                                <p className="hover-label">予定の開始時刻：</p>
+                                <p className="hover-event-time">
+                                  {record.event_time.slice(0, 5)}
+                                </p>
+                              </div>
+                            )}
+
+                            {record.end_time && (
+                              <div>
+                                <p className="hover-label">予定の終了時刻：</p>
+                                <p className="hover-event-time">
+                                  {record.end_time.slice(0, 5)}
+                                </p>
+                              </div>
+                            )}
+
                             <div>
-                              <p className="hover-label">予定の終了時刻：</p>
-                              <p className="hover-event-time">
-                                {record.end_time.slice(0, 5)}
-                              </p>
+                              <p className="hover-label">進捗ステータス：</p>
+                              <div
+                                className={`status-badge status-${record.status}`}
+                              >
+                                {record.status}
+                              </div>
                             </div>
-                          )}
 
-                          <div>
-                            <p className="hover-label">進捗ステータス：</p>
-                            <div
-                              className={`status-badge status-${record.status}`}
-                            >
-                              {record.status}
+                            <div>
+                              <p className="hover-label">やったこと：</p>
+                              <p>{record.memo}</p>
+                            </div>
+
+                            <div>
+                              <p className="hover-label">この日までの目標：</p>
+                              <p>{record.goal}</p>
                             </div>
                           </div>
-
-                          <div>
-                            <p className="hover-label">やったこと：</p>
-                            <p>{record.memo}</p>
-                          </div>
-
-                          <div>
-                            <p className="hover-label">この日までの目標：</p>
-                            <p>{record.goal}</p>
-                          </div>
-                        </div>
-                      ))}
+                        ))}
                     </div>
 
                     <div className="hover-card-actions">
@@ -1726,7 +1772,11 @@ export default function Home() {
                         onClick={(e) => {
                           e.stopPropagation();
                           setActiveHoverDay(null);
-                          openDay(day);
+                          openDay(
+                            day,
+                            getDateKey(day),
+                            activeHoverRecordId ?? undefined,
+                          );
                         }}
                       >
                         EDIT

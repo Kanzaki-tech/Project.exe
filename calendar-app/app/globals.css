@@ -3175,3 +3175,14 @@ textarea.ai-preview-input {
   color: #69d99a;
   border-bottom-color: rgba(105, 217, 154, 0.3);
 }
+.calendar-page:has(.deadline-panel-overlay) .calendar-day.preview-open {
+  z-index: 950;
+  pointer-events: none;
+}
+
+.calendar-page:has(.deadline-panel-overlay) .hover-card.is-open {
+  pointer-events: auto;
+}
+.preview-noise {
+  border-radius: inherit;
+}
