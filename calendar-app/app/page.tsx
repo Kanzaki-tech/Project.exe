@@ -174,6 +174,9 @@ export default function Home() {
   const [isTutorialOpen, setIsTutorialOpen] = useState(false);
   const [tutorialStep, setTutorialStep] = useState(0);
   const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
+  const [feedbackNoiseLines, setFeedbackNoiseLines] = useState<
+    typeof deadlineNoiseLines
+  >([]);
   const [feedbackCategory, setFeedbackCategory] = useState<
     "bug" | "feature" | "other"
   >("bug");
@@ -779,6 +782,7 @@ export default function Home() {
       setAiNoiseLines([]);
       setDayNoiseLines([]);
       setPreviewNoiseLines([]);
+      setFeedbackNoiseLines([]);
     }
 
     try {
@@ -903,6 +907,11 @@ export default function Home() {
   const openAiModal = () => {
     setAiNoiseLines(createNoiseLines());
     setIsAiOpen(true);
+  };
+
+  const openFeedbackModal = () => {
+    setFeedbackNoiseLines(createNoiseLines());
+    setIsFeedbackOpen(true);
   };
 
   const openDeadlinePanel = () => {
@@ -2404,6 +2413,23 @@ export default function Home() {
             aria-labelledby="feedback-title"
             onClick={(e) => e.stopPropagation()}
           >
+            <div className="deadline-noise ai-noise" aria-hidden="true">
+              {feedbackNoiseLines.map((line, index) => (
+                <span
+                  key={index}
+                  className="deadline-noise-line"
+                  style={{
+                    top: `${line.top}%`,
+                    left: `${line.left}%`,
+                    width: `${line.width}%`,
+                    height: `${line.height}px`,
+                    animationDelay: `${line.delay}s`,
+                    animationDuration: `${line.duration}s`,
+                    backgroundColor: `rgba(255, 255, 255, ${line.opacity})`,
+                  }}
+                />
+              ))}
+            </div>
             <button
               type="button"
               className="ai-modal-close"
@@ -2467,7 +2493,7 @@ export default function Home() {
       <button
         type="button"
         className="deadline-button feedback-button"
-        onClick={() => setIsFeedbackOpen(true)}
+        onClick={openFeedbackModal}
       >
         FEEDBACK
       </button>
