@@ -130,6 +130,7 @@ export default function Home() {
   const [authMessage, setAuthMessage] = useState("");
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
   const [isRecordSaving, setIsRecordSaving] = useState(false);
+  const [isRecordDeleting, setIsRecordDeleting] = useState(false);
   useEffect(() => {
     if (!isNotificationOpen) return;
 
@@ -584,27 +585,36 @@ export default function Home() {
 
     if (!isConfirmed) return;
 
-    const dateKey = getDateKey(selectedDay);
+    setIsRecordDeleting(true);
 
-    const { error } = await supabase
-      .from("records")
-      .delete()
-      .eq("id", selectedRecordId)
-      .eq("user_id", user.id);
+    try {
+      const dateKey = getDateKey(selectedDay);
 
-    if (error) {
+      const { error } = await supabase
+        .from("records")
+        .delete()
+        .eq("id", selectedRecordId)
+        .eq("user_id", user.id);
+
+      if (error) {
+        console.error("削除エラー:", error);
+        return;
+      }
+
+      setRecords((prev) => ({
+        ...prev,
+        [dateKey]: (prev[dateKey] ?? []).filter(
+          (record) => record.id !== selectedRecordId,
+        ),
+      }));
+
+      closeModal();
+    } catch (error) {
       console.error("削除エラー:", error);
-      return;
+      alert("予定の削除に失敗しました");
+    } finally {
+      setIsRecordDeleting(false);
     }
-
-    setRecords((prev) => ({
-      ...prev,
-      [dateKey]: (prev[dateKey] ?? []).filter(
-        (record) => record.id !== selectedRecordId,
-      ),
-    }));
-
-    closeModal();
   };
 
   const openDay = (
