@@ -1378,10 +1378,11 @@ export default function Home() {
         })}
       </div>
 
-      {isRecordSaving && (
+      {(isRecordSaving || isAiGenerating || isAiSaving) && (
         <div className="record-saving-overlay" role="status">
           <div className="loading-spinner" aria-hidden="true" />
-          <p>SAVING</p>
+
+          <p>{isAiGenerating ? "GENERATING" : "SAVING"}</p>
         </div>
       )}
 
@@ -1620,7 +1621,11 @@ export default function Home() {
         </div>
       )}
       {isAiOpen && (
-        <div className="ai-modal-overlay" onClick={() => setIsAiOpen(false)}>
+        <div
+          className="ai-modal-overlay"
+          onClick={() => setIsAiOpen(false)}
+          inert={isAiGenerating || isAiSaving}
+        >
           <div
             className={`ai-modal ${
               aiSchedules.length > 0 ? "ai-modal-expanded" : ""
