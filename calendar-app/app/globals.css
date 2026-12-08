@@ -2733,3 +2733,432 @@ textarea.ai-preview-input {
   font-size: 12px;
   letter-spacing: 0.4em;
 }
+/* ==============================
+   TUTORIAL
+============================== */
+
+.tutorial-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2800;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+
+  background: rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(16px);
+
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+
+  transition:
+    opacity 0.45s ease,
+    visibility 0s linear 0.45s;
+}
+
+.tutorial-overlay.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition-delay: 0s;
+}
+
+.tutorial-modal {
+  width: min(620px, 100%);
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: clamp(24px, 5vw, 42px);
+
+  background: #111111;
+  border: 1px solid #333;
+  border-radius: 24px;
+
+  box-shadow: 0 30px 100px rgba(0, 0, 0, 0.7);
+
+  transform: translateY(20px) scaleX(0.85);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tutorial-overlay.is-open .tutorial-modal {
+  transform: translateY(0) scaleX(1);
+}
+
+.tutorial-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+
+  color: #888;
+  font-size: 11px;
+  letter-spacing: 0.15em;
+}
+
+.tutorial-content {
+  min-height: 260px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  text-align: center;
+
+  animation: tutorialAppear 0.5s ease both;
+}
+
+.tutorial-icon {
+  margin-bottom: 24px;
+  color: white;
+  font-size: 64px;
+}
+
+.tutorial-content h2 {
+  margin: 0 0 18px;
+  font-size: clamp(24px, 4vw, 32px);
+  font-weight: 500;
+}
+
+.tutorial-content p {
+  margin: 0;
+  color: #999;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.tutorial-progress {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+
+  margin: 12px 0 36px;
+}
+
+.tutorial-progress span {
+  width: 6px;
+  height: 6px;
+
+  background: #444;
+  border-radius: 999px;
+
+  transition: 0.35s ease;
+}
+
+.tutorial-progress span.active {
+  width: 28px;
+  background: white;
+}
+
+.tutorial-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.tutorial-actions button {
+  padding: 12px 20px;
+  border: 1px solid #444;
+  border-radius: 999px;
+
+  background: transparent;
+  color: #aaa;
+  font: inherit;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+
+  cursor: pointer;
+  transition: 0.25s ease;
+}
+
+.tutorial-actions .tutorial-skip {
+  margin-right: auto;
+  border-color: transparent;
+}
+
+.tutorial-actions .tutorial-next {
+  background: white;
+  border-color: white;
+  color: black;
+}
+
+.tutorial-actions button:hover {
+  background: white;
+  color: black;
+  border-color: white;
+  transform: translateY(-2px);
+}
+
+@keyframes tutorialAppear {
+  from {
+    opacity: 0;
+    transform: translateX(15px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tutorial-overlay,
+  .tutorial-modal,
+  .tutorial-progress span {
+    transition: none;
+  }
+
+  .tutorial-content {
+    animation: none;
+  }
+}
+/* チュートリアル再表示ボタン */
+
+.tutorial-open-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  font-family: inherit;
+  font-size: 20px;
+  font-weight: 500;
+  margin-left: -12px;
+}
+/* スポットライト型チュートリアル */
+
+.tutorial-overlay.is-guided {
+  background: transparent;
+  backdrop-filter: none;
+  align-items: flex-end;
+}
+
+.tutorial-overlay.is-guided.target-bottom {
+  align-items: flex-start;
+}
+
+.tutorial-spotlight {
+  position: absolute;
+  box-sizing: border-box;
+  border: 2px solid white;
+  border-radius: 14px;
+
+  box-shadow:
+    0 0 0 200vmax rgba(0, 0, 0, 0.78),
+    0 0 24px rgba(255, 255, 255, 0.3);
+
+  pointer-events: none;
+}
+
+.tutorial-pointer {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+
+  transform: translateX(-50%);
+
+  color: white;
+  font-size: 38px;
+  line-height: 1;
+
+  animation: tutorialPointer 1s ease-in-out infinite;
+}
+
+.target-bottom .tutorial-pointer {
+  top: auto;
+  bottom: calc(100% + 8px);
+}
+
+@keyframes tutorialPointer {
+  0%,
+  100% {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  50% {
+    opacity: 0.6;
+    translate: 0 5px;
+  }
+}
+
+/* 案内カードをコンパクトにする */
+
+.tutorial-overlay.is-guided .tutorial-modal {
+  position: relative;
+  width: min(480px, 100%);
+  max-height: calc(50dvh - 20px);
+  padding: 24px;
+}
+
+.tutorial-overlay.is-guided {
+  background: transparent;
+  backdrop-filter: none;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tutorial-pointer {
+    animation: none;
+  }
+}
+/* チュートリアルカードの位置移動アニメーション */
+
+.tutorial-overlay {
+  --tutorial-top: 50%;
+  --tutorial-offset: -50%;
+}
+
+.tutorial-overlay.is-guided {
+  --tutorial-top: calc(100% - 20px);
+  --tutorial-offset: -100%;
+}
+
+.tutorial-overlay.is-guided.target-bottom {
+  --tutorial-top: 20px;
+  --tutorial-offset: 0%;
+}
+
+.tutorial-overlay .tutorial-modal {
+  position: absolute;
+  top: var(--tutorial-top);
+  left: 50%;
+
+  transform: translate(-50%, var(--tutorial-offset)) scaleX(0.85);
+
+  transition:
+    top 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.6s ease;
+}
+
+.tutorial-overlay.is-guided .tutorial-modal {
+  position: absolute;
+}
+
+.tutorial-overlay.is-open .tutorial-modal {
+  transform: translate(-50%, var(--tutorial-offset)) scaleX(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tutorial-overlay .tutorial-modal {
+    transition: none;
+  }
+}
+.tutorial-overlay.is-guided .tutorial-content {
+  min-height: 180px;
+}
+
+.tutorial-overlay.is-guided .tutorial-icon {
+  font-size: 32px;
+  margin-bottom: 12px;
+}
+/* DEADLINES - 期限超過 */
+
+.deadline-section-label.overdue-label {
+  color: #ff6b6b;
+  border-bottom-color: rgba(255, 107, 107, 0.3);
+}
+
+.deadline-item.overdue-item {
+  border-left: 2px solid #ff6b6b;
+  padding-left: 16px;
+  margin-bottom: 12px;
+
+  background: rgba(255, 107, 107, 0.04);
+  transition: background 0.25s ease;
+}
+
+.deadline-item.overdue-item:hover {
+  background: rgba(255, 107, 107, 0.09);
+}
+
+.deadline-item-days.overdue-days {
+  color: #ff6b6b;
+  font-weight: 600;
+}
+/* DEADLINES - ランダムノイズ */
+
+.deadline-noise {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.deadline-noise-line {
+  position: absolute;
+  opacity: 0;
+
+  animation: deadlineRandomNoise ease-out both;
+}
+
+@keyframes deadlineRandomNoise {
+  0% {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+
+  25% {
+    opacity: 1;
+    transform: translateX(8px);
+  }
+
+  60% {
+    opacity: 0.6;
+    transform: translateX(-6px);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateX(0);
+  }
+}
+
+.deadline-panel-overlay.closing .deadline-noise {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deadline-noise {
+    display: none;
+  }
+}
+.calendar-grid {
+  position: relative;
+}
+.ai-noise {
+  border-radius: inherit;
+}
+.day-noise {
+  border-radius: inherit;
+}
+
+.modal-overlay.closing .day-noise {
+  display: none;
+}
+/* ノイズ演出の切り替えボタン */
+
+.noise-toggle-button {
+  width: 76px;
+  height: 42px;
+  flex-shrink: 0;
+
+  border-radius: 999px;
+  margin-left: -12px;
+
+  font-family: inherit;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+
+.noise-toggle-button[aria-pressed="true"] {
+  background: white;
+  border-color: white;
+  color: #080808;
+}

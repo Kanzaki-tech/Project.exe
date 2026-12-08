@@ -1,7 +1,7 @@
 "use client";
 
 import { shipporiMincho } from "./fonts";
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useLayoutEffect, useState, useRef } from "react";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "../lib/supabase";
 
@@ -117,6 +117,39 @@ export default function Home() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isDeadlineOpen, setIsDeadlineOpen] = useState(false);
+  const [deadlineNoiseLines, setDeadlineNoiseLines] = useState<
+    {
+      top: number;
+      left: number;
+      width: number;
+      height: number;
+      delay: number;
+      duration: number;
+      opacity: number;
+    }[]
+  >([]);
+  const [monthNoiseLines, setMonthNoiseLines] = useState<
+    typeof deadlineNoiseLines
+  >([]);
+  const [aiNoiseLines, setAiNoiseLines] = useState<typeof deadlineNoiseLines>(
+    [],
+  );
+  const [dayNoiseLines, setDayNoiseLines] = useState<typeof deadlineNoiseLines>(
+    [],
+  );
+  const [isNoiseEnabled, setIsNoiseEnabled] = useState(true);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("vela-nova-noise");
+
+      if (saved !== null) {
+        setIsNoiseEnabled(saved === "true");
+      }
+    } catch {
+      console.error("演出設定の読み込みに失敗しました");
+    }
+  }, []);
   const [isAiOpen, setIsAiOpen] = useState(false);
   const [aiInput, setAiInput] = useState("");
   const [aiPrivacyAccepted, setAiPrivacyAccepted] = useState(false);
@@ -131,6 +164,18 @@ export default function Home() {
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
   const [isRecordSaving, setIsRecordSaving] = useState(false);
   const [isRecordDeleting, setIsRecordDeleting] = useState(false);
+  const [isTutorialOpen, setIsTutorialOpen] = useState(false);
+  const [tutorialStep, setTutorialStep] = useState(0);
+
+  const [tutorialTarget, setTutorialTarget] = useState<{
+    selector: string;
+    top: number;
+    left: number;
+    width: number;
+    height: number;
+    atBottom: boolean;
+  } | null>(null);
+
   useEffect(() => {
     if (!isNotificationOpen) return;
 
@@ -360,6 +405,124 @@ export default function Home() {
     };
   }, [notificationUserId]);
 
+  const tutorialSteps = [
+    {
+      icon: "✦",
+      title: "Welcome to Vela・Nova",
+      description: "あなたの予定管理を、もっとスマートに。",
+      target: null,
+    },
+    {
+      icon: "＋",
+      title: "CREATE SCHEDULE",
+      description: "カレンダーの日付を押して、予定を登録・編集できます。",
+      target: ".calendar-day:not(.empty-day) > span:first-child",
+    },
+    {
+      icon: "◷",
+      title: "REMINDERS",
+      description:
+        "ベルマークから通知を有効にできます。予定の編集画面では複数のリマインダーを設定できます。",
+      target: ".notification-icon-button",
+    },
+    ...(process.env.NODE_ENV !== "production" ||
+    process.env.NEXT_PUBLIC_AI_PUBLIC_ENABLED === "true"
+      ? [
+          {
+            icon: "✧",
+            title: "AI SCHEDULE",
+            description: "文章を入力するだけで、AIが予定を自動生成します。",
+            target: ".ai-button",
+          },
+        ]
+      : []),
+    {
+      icon: "▤",
+      title: "DEADLINES",
+      description: "予定の期限や進捗状況をまとめて確認できます。",
+      target: ".deadline-button",
+    },
+  ];
+  const tutorialTargetSelector = tutorialSteps[tutorialStep]?.target ?? null;
+
+  const activeTutorialTarget = tutorialTargetSelector ? tutorialTarget : null;
+
+  useLayoutEffect(() => {
+    if (!isTutorialOpen || !tutorialTargetSelector) return;
+
+    const target = document.querySelector<HTMLElement>(tutorialTargetSelector);
+
+    if (!target) {
+      setTutorialTarget(null);
+      return;
+    }
+
+    const updatePosition = () => {
+      const rect = target.getBoundingClientRect();
+
+      setTutorialTarget({
+        selector: tutorialTargetSelector,
+        top: rect.top,
+        left: rect.left,
+        width: rect.width,
+        height: rect.height,
+        atBottom: rect.top + rect.height / 2 > window.innerHeight / 2,
+      });
+    };
+
+    target.scrollIntoView({
+      block: "nearest",
+      inline: "nearest",
+    });
+
+    updatePosition();
+
+    window.addEventListener("resize", updatePosition);
+    window.addEventListener("scroll", updatePosition, true);
+
+    const observer = new ResizeObserver(updatePosition);
+    observer.observe(target);
+
+    return () => {
+      window.removeEventListener("resize", updatePosition);
+      window.removeEventListener("scroll", updatePosition, true);
+      observer.disconnect();
+    };
+  }, [isTutorialOpen, tutorialTargetSelector]);
+
+  const tutorialUserId = user?.id;
+
+  useEffect(() => {
+    if (!isAuthReady || !tutorialUserId || showLoginIntro) {
+      setIsTutorialOpen(false);
+      return;
+    }
+
+    const key = `vela-nova-tutorial-${tutorialUserId}`;
+
+    try {
+      const completed = localStorage.getItem(key);
+
+      setTutorialStep(0);
+      setIsTutorialOpen(completed !== "true");
+    } catch {
+      setTutorialStep(0);
+      setIsTutorialOpen(true);
+    }
+  }, [isAuthReady, tutorialUserId, showLoginIntro]);
+
+  const finishTutorial = () => {
+    if (tutorialUserId) {
+      try {
+        localStorage.setItem(`vela-nova-tutorial-${tutorialUserId}`, "true");
+      } catch {
+        console.error("閲覧状態を保存できませんでした");
+      }
+    }
+
+    setIsTutorialOpen(false);
+  };
+
   const [records, setRecords] = useState<
     Record<
       string,
@@ -537,12 +700,22 @@ export default function Home() {
       year === today.getFullYear()
     );
   };
+  const getDaysLeftByDate = (date: string) => {
+    const [y, m, d] = date.split("-").map(Number);
+
+    const targetDate = Date.UTC(y, m - 1, d);
+
+    const todayDate = Date.UTC(
+      today.getFullYear(),
+      today.getMonth(),
+      today.getDate(),
+    );
+
+    return (targetDate - todayDate) / (1000 * 60 * 60 * 24);
+  };
+
   const getDaysLeft = (day: number) => {
-    const targetDate = new Date(year, month, day);
-
-    const difference = targetDate.getTime() - today.getTime();
-
-    return Math.ceil(difference / (1000 * 60 * 60 * 24));
+    return getDaysLeftByDate(getDateKey(day));
   };
 
   const firstDay = new Date(year, month, 1).getDay();
@@ -564,17 +737,62 @@ export default function Home() {
     return `${1.5 + distance * 0.18}s`;
   };
 
+  const createNoiseLines = () => {
+    if (!isNoiseEnabled) return [];
+
+    return Array.from({ length: 100 }, () => ({
+      top: Math.random() * 100,
+      left: Math.random() * 100,
+      width: 2 + Math.random() * 20,
+      height: 1 + Math.random(),
+      delay: Math.random() * 0.3,
+      duration: 0.2 + Math.random() * 0.3,
+      opacity: 0.2 + Math.random() * 0.5,
+    }));
+  };
+  const toggleNoise = () => {
+    const next = !isNoiseEnabled;
+
+    setIsNoiseEnabled(next);
+
+    if (!next) {
+      setDeadlineNoiseLines([]);
+      setMonthNoiseLines([]);
+      setAiNoiseLines([]);
+      setDayNoiseLines([]);
+    }
+
+    try {
+      localStorage.setItem("vela-nova-noise", String(next));
+    } catch {
+      console.error("演出設定の保存に失敗しました");
+    }
+  };
   const previousMonth = () => {
+    setMonthNoiseLines(createNoiseLines());
+
     setActiveHoverDay(null);
     setMonthDirection("prev");
     setCurrentDate(new Date(year, month - 1, 1));
   };
 
   const nextMonth = () => {
+    setMonthNoiseLines(createNoiseLines());
+
     setActiveHoverDay(null);
     setMonthDirection("next");
     setCurrentDate(new Date(year, month + 1, 1));
   };
+
+  useEffect(() => {
+    if (monthNoiseLines.length === 0) return;
+
+    const timer = window.setTimeout(() => {
+      setMonthNoiseLines([]);
+    }, 850);
+
+    return () => window.clearTimeout(timer);
+  }, [monthNoiseLines]);
 
   const deleteRecord = async () => {
     if (selectedDay === null || selectedRecordId === null || !user) {
@@ -659,7 +877,18 @@ export default function Home() {
       setReminders([]);
     }
 
+    setDayNoiseLines(createNoiseLines());
     setSelectedDay(day);
+  };
+
+  const openAiModal = () => {
+    setAiNoiseLines(createNoiseLines());
+    setIsAiOpen(true);
+  };
+
+  const openDeadlinePanel = () => {
+    setDeadlineNoiseLines(createNoiseLines());
+    setIsDeadlineOpen(true);
   };
 
   const closeDeadlinePanel = () => {
@@ -681,22 +910,23 @@ export default function Home() {
   };
   const activeDeadlineRecords = Object.entries(records)
     .flatMap(([date, dayRecords]) =>
-      dayRecords.map((record) => ({
-        date,
-        record,
-      })),
+      dayRecords.map((record) => ({ date, record })),
     )
-    .filter(({ date, record }) => {
-      const recordDate = new Date(date);
-
-      return (
-        record.status !== "完了" &&
-        recordDate >=
-          new Date(today.getFullYear(), today.getMonth(), today.getDate())
-      );
-    })
+    .filter(
+      ({ date, record }) =>
+        record.status !== "完了" && getDaysLeftByDate(date) >= 0,
+    )
     .sort((a, b) => a.date.localeCompare(b.date));
 
+  const overdueDeadlineRecords = Object.entries(records)
+    .flatMap(([date, dayRecords]) =>
+      dayRecords.map((record) => ({ date, record })),
+    )
+    .filter(
+      ({ date, record }) =>
+        record.status !== "完了" && getDaysLeftByDate(date) < 0,
+    )
+    .sort((a, b) => a.date.localeCompare(b.date));
   const completedDeadlineRecords = Object.entries(records)
     .flatMap(([date, dayRecords]) =>
       dayRecords.map((record) => ({
@@ -1111,17 +1341,108 @@ export default function Home() {
           <h1>Vela・Nova</h1>
         </div>
       )}
+      <div
+        className={`tutorial-overlay
+  ${isTutorialOpen ? "is-open" : ""}
+  ${activeTutorialTarget ? "is-guided" : ""}
+  ${activeTutorialTarget?.atBottom ? "target-bottom" : ""}
+`}
+        inert={!isTutorialOpen}
+        role="dialog"
+        aria-modal={isTutorialOpen}
+        aria-label="チュートリアル"
+      >
+        {activeTutorialTarget && (
+          <div
+            className="tutorial-spotlight"
+            aria-hidden="true"
+            style={{
+              top: activeTutorialTarget.top - 5,
+              left: activeTutorialTarget.left - 5,
+              width: activeTutorialTarget.width + 10,
+              height: activeTutorialTarget.height + 10,
+            }}
+          >
+            <span className="tutorial-pointer">
+              {activeTutorialTarget.atBottom ? "↓" : "↑"}
+            </span>
+          </div>
+        )}
+        <div className="tutorial-modal">
+          <div className="tutorial-header">
+            <span>VELA・NOVA / GUIDE</span>
 
+            <span>
+              {String(tutorialStep + 1).padStart(2, "0")}
+              {" / "}
+              {String(tutorialSteps.length).padStart(2, "0")}
+            </span>
+          </div>
+
+          <div
+            className="tutorial-content"
+            key={tutorialStep}
+            aria-live="polite"
+          >
+            <div className="tutorial-icon">
+              {tutorialSteps[tutorialStep].icon}
+            </div>
+
+            <h2>{tutorialSteps[tutorialStep].title}</h2>
+
+            <p>{tutorialSteps[tutorialStep].description}</p>
+          </div>
+
+          <div className="tutorial-progress">
+            {tutorialSteps.map((_, index) => (
+              <span
+                key={index}
+                className={index === tutorialStep ? "active" : ""}
+              />
+            ))}
+          </div>
+
+          <div className="tutorial-actions">
+            <button
+              type="button"
+              className="tutorial-skip"
+              onClick={finishTutorial}
+            >
+              SKIP
+            </button>
+
+            {tutorialStep > 0 && (
+              <button
+                type="button"
+                className="tutorial-back"
+                onClick={() => setTutorialStep((prev) => prev - 1)}
+              >
+                BACK
+              </button>
+            )}
+
+            <button
+              type="button"
+              className="tutorial-next"
+              onClick={() => {
+                if (tutorialStep === tutorialSteps.length - 1) {
+                  finishTutorial();
+                } else {
+                  setTutorialStep((prev) => prev + 1);
+                }
+              }}
+            >
+              {tutorialStep === tutorialSteps.length - 1 ? "START" : "NEXT →"}
+            </button>
+          </div>
+        </div>
+      </div>
       <header className="calendar-header">
         <div className="calendar-header-top">
           <div className="header-left">
             {(process.env.NODE_ENV !== "production" ||
               process.env.NEXT_PUBLIC_AI_PUBLIC_ENABLED === "true") && (
-              <button
-                type="button"
-                className="ai-button"
-                onClick={() => setIsAiOpen(true)}
-              >
+              <button type="button" className="ai-button" onClick={openAiModal}>
                 ✦ AI ADD
               </button>
             )}
@@ -1177,6 +1498,29 @@ export default function Home() {
                 )}
               </div>
             </div>
+
+            <button
+              type="button"
+              className="notification-icon-button tutorial-open-button"
+              aria-label="チュートリアルを開く"
+              onClick={() => {
+                setIsNotificationOpen(false);
+                setTutorialStep(0);
+                setIsTutorialOpen(true);
+              }}
+            >
+              ?
+            </button>
+
+            <button
+              type="button"
+              className="notification-icon-button noise-toggle-button"
+              aria-label="ノイズ演出"
+              aria-pressed={isNoiseEnabled}
+              onClick={toggleNoise}
+            >
+              FX {isNoiseEnabled ? "ON" : "OFF"}
+            </button>
           </div>
           <h1>Calendar</h1>
           <div className="month-selector">
@@ -1231,6 +1575,25 @@ export default function Home() {
           }
         }}
       >
+        {monthNoiseLines.length > 0 && (
+          <div className="deadline-noise" aria-hidden="true">
+            {monthNoiseLines.map((line, index) => (
+              <span
+                key={index}
+                className="deadline-noise-line"
+                style={{
+                  top: `${line.top}%`,
+                  left: `${line.left}%`,
+                  width: `${line.width}%`,
+                  height: `${line.height}px`,
+                  animationDelay: `${line.delay}s`,
+                  animationDuration: `${line.duration}s`,
+                  backgroundColor: `rgba(255, 255, 255, ${line.opacity})`,
+                }}
+              />
+            ))}
+          </div>
+        )}
         {Array.from({ length: firstDay }).map((_, index) => (
           <div
             className="calendar-day empty-day"
@@ -1387,7 +1750,6 @@ export default function Home() {
           );
         })}
       </div>
-
       {(isRecordSaving || isRecordDeleting || isAiGenerating || isAiSaving) && (
         <div className="record-saving-overlay" role="status">
           <div className="loading-spinner" aria-hidden="true" />
@@ -1401,10 +1763,26 @@ export default function Home() {
           </p>
         </div>
       )}
-
       {selectedDay !== null && (
         <div className={`modal-overlay ${isModalClosing ? "closing" : ""}`}>
           <div className="day-modal" inert={isRecordSaving || isModalClosing}>
+            <div className="deadline-noise day-noise" aria-hidden="true">
+              {dayNoiseLines.map((line, index) => (
+                <span
+                  key={index}
+                  className="deadline-noise-line"
+                  style={{
+                    top: `${line.top}%`,
+                    left: `${line.left}%`,
+                    width: `${line.width}%`,
+                    height: `${line.height}px`,
+                    animationDelay: `${line.delay}s`,
+                    animationDuration: `${line.duration}s`,
+                    backgroundColor: `rgba(255, 255, 255, ${line.opacity})`,
+                  }}
+                />
+              ))}
+            </div>
             <button className="close-button" onClick={closeModal}>
               ×
             </button>
@@ -1648,6 +2026,23 @@ export default function Home() {
             }`}
             onClick={(e) => e.stopPropagation()}
           >
+            <div className="deadline-noise ai-noise" aria-hidden="true">
+              {aiNoiseLines.map((line, index) => (
+                <span
+                  key={index}
+                  className="deadline-noise-line"
+                  style={{
+                    top: `${line.top}%`,
+                    left: `${line.left}%`,
+                    width: `${line.width}%`,
+                    height: `${line.height}px`,
+                    animationDelay: `${line.delay}s`,
+                    animationDuration: `${line.duration}s`,
+                    backgroundColor: `rgba(255, 255, 255, ${line.opacity})`,
+                  }}
+                />
+              ))}
+            </div>
             <button
               className="ai-modal-close"
               onClick={() => setIsAiOpen(false)}
@@ -1825,6 +2220,23 @@ export default function Home() {
             className="deadline-panel"
             onClick={(e) => e.stopPropagation()}
           >
+            <div className="deadline-noise" aria-hidden="true">
+              {deadlineNoiseLines.map((line, index) => (
+                <span
+                  key={index}
+                  className="deadline-noise-line"
+                  style={{
+                    top: `${line.top}%`,
+                    left: `${line.left}%`,
+                    width: `${line.width}%`,
+                    height: `${line.height}px`,
+                    animationDelay: `${line.delay}s`,
+                    animationDuration: `${line.duration}s`,
+                    backgroundColor: `rgba(255, 255, 255, ${line.opacity})`,
+                  }}
+                />
+              ))}
+            </div>
             <div className="deadline-panel-header">
               <div>
                 <p>UPCOMING</p>
@@ -1840,15 +2252,41 @@ export default function Home() {
             </div>
 
             <div className="deadline-list">
+              {overdueDeadlineRecords.length > 0 && (
+                <>
+                  <p className="deadline-section-label overdue-label">
+                    OVERDUE
+                  </p>
+
+                  {overdueDeadlineRecords.map(({ date, record }) => (
+                    <div
+                      className="deadline-item overdue-item"
+                      key={record.id}
+                      onClick={() => openDeadlineRecord(date, record.id)}
+                    >
+                      <div className="deadline-item-top">
+                        <span className="deadline-item-date">{date}</span>
+
+                        <span className="deadline-item-days overdue-days">
+                          {Math.abs(getDaysLeftByDate(date))}日超過
+                        </span>
+                      </div>
+
+                      <h3>{record.title}</h3>
+
+                      <p>{record.goal}</p>
+
+                      <div className={`status-badge status-${record.status}`}>
+                        {record.status}
+                      </div>
+                    </div>
+                  ))}
+                </>
+              )}
               <p className="deadline-section-label">ACTIVE</p>
 
               {activeDeadlineRecords.map(({ date, record }) => {
-                const recordDate = new Date(date);
-
-                const daysLeft = Math.ceil(
-                  (recordDate.getTime() - today.getTime()) /
-                    (1000 * 60 * 60 * 24),
-                );
+                const daysLeft = getDaysLeftByDate(date);
 
                 return (
                   <div
@@ -1900,20 +2338,12 @@ export default function Home() {
           </aside>
         </div>
       )}
-
-      <button
-        className="deadline-button"
-        onClick={() => setIsDeadlineOpen(true)}
-      >
+      <button className="deadline-button" onClick={openDeadlinePanel}>
         DEADLINES
       </button>
-      {(process.env.NODE_ENV !== "production" ||
-        process.env.NEXT_PUBLIC_AI_PUBLIC_ENABLED === "true") && (
-        <button type="button" className="logout-button" onClick={signOut}>
-          LOGOUT
-        </button>
-      )}
-
+      <button type="button" className="logout-button" onClick={signOut}>
+        LOGOUT
+      </button>
       {isTimePickerOpen && (
         <div className="time-picker-overlay">
           <div className="time-picker-modal">
@@ -1993,7 +2423,6 @@ export default function Home() {
           </div>
         </div>
       )}
-
       {isEndTimePickerOpen && (
         <div className="time-picker-overlay">
           <div className="time-picker-modal">
@@ -2073,7 +2502,6 @@ export default function Home() {
           </div>
         </div>
       )}
-
       {isReminderPickerOpen && (
         <div className="time-picker-overlay">
           <div className="time-picker-modal">
