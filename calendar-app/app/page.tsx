@@ -1388,11 +1388,17 @@ export default function Home() {
         })}
       </div>
 
-      {(isRecordSaving || isAiGenerating || isAiSaving) && (
+      {(isRecordSaving || isRecordDeleting || isAiGenerating || isAiSaving) && (
         <div className="record-saving-overlay" role="status">
           <div className="loading-spinner" aria-hidden="true" />
 
-          <p>{isAiGenerating ? "GENERATING" : "SAVING"}</p>
+          <p>
+            {isRecordDeleting
+              ? "DELETING"
+              : isAiGenerating
+                ? "GENERATING"
+                : "SAVING"}
+          </p>
         </div>
       )}
 
