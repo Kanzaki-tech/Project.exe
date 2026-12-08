@@ -2710,3 +2710,26 @@ textarea.ai-preview-input {
     animation: none;
   }
 }
+/* 予定の保存中 */
+
+.record-saving-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2100;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(6px);
+}
+
+.record-saving-overlay p {
+  margin: 0;
+  color: #ddd;
+  font-size: 12px;
+  letter-spacing: 0.4em;
+}

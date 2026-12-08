@@ -129,6 +129,7 @@ export default function Home() {
   const [authError, setAuthError] = useState("");
   const [authMessage, setAuthMessage] = useState("");
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
+  const [isRecordSaving, setIsRecordSaving] = useState(false);
   useEffect(() => {
     if (!isNotificationOpen) return;
 
@@ -419,7 +420,7 @@ export default function Home() {
   };
 
   const saveRecord = async () => {
-    if (selectedDay === null) return;
+    if (selectedDay === null || isRecordSaving || isModalClosing) return;
 
     for (const reminder of reminders) {
       if (!Number.isInteger(reminder.value) || reminder.value < 1) {
@@ -440,74 +441,85 @@ export default function Home() {
         return;
       }
     }
+    setIsRecordSaving(true);
 
-    // 現在ログインしているユーザーを取得
-    const {
-      data: { user },
-      error: userError,
-    } = await supabase.auth.getUser();
+    try {
+      // 現在ログインしているユーザーを取得
+      // 現在ログインしているユーザーを取得
+      const {
+        data: { user },
+        error: userError,
+      } = await supabase.auth.getUser();
 
-    if (userError || !user) {
-      console.error("ユーザーを取得できません:", userError);
-      return;
-    }
+      if (userError || !user) {
+        console.error("ユーザーを取得できません:", userError);
+        return;
+      }
 
-    console.log("ログイン中のユーザーID:", user.id);
+      console.log("ログイン中のユーザーID:", user.id);
 
-    const dateKey = getDateKey(selectedDay);
+      const dateKey = getDateKey(selectedDay);
 
-    const recordData = {
-      user_id: user.id,
-      date: dateKey,
-      title,
-      memo,
-      goal,
-      status,
-      reminder_days: null,
-      event_time: eventTime || null,
-      end_time: endTime || null,
-      reminder_unit: null,
-      reminder_value: null,
-      reminder_time: null,
-      reminders: reminders,
-    };
-
-    const { data, error } =
-      selectedRecordId === null
-        ? await supabase.from("records").insert(recordData).select().single()
-        : await supabase
-            .from("records")
-            .update(recordData)
-            .eq("id", selectedRecordId)
-            .eq("user_id", user.id)
-            .select()
-            .single();
-
-    if (error) {
-      console.error("保存エラー:", error.message);
-      console.log("エラーコード:", error.code);
-      console.log("詳細:", error.details);
-      console.log("ヒント:", error.hint);
-      return;
-    }
-
-    if (!data) return;
-
-    setRecords((prev) => {
-      const dayRecords = prev[dateKey] ?? [];
-
-      const updatedRecords =
-        selectedRecordId === null
-          ? [...dayRecords, data]
-          : dayRecords.map((record) => (record.id === data.id ? data : record));
-
-      return {
-        ...prev,
-        [dateKey]: updatedRecords,
+      const recordData = {
+        user_id: user.id,
+        date: dateKey,
+        title,
+        memo,
+        goal,
+        status,
+        reminder_days: null,
+        event_time: eventTime || null,
+        end_time: endTime || null,
+        reminder_unit: null,
+        reminder_value: null,
+        reminder_time: null,
+        reminders: reminders,
       };
-    });
 
-    closeModal();
+      const { data, error } =
+        selectedRecordId === null
+          ? await supabase.from("records").insert(recordData).select().single()
+          : await supabase
+              .from("records")
+              .update(recordData)
+              .eq("id", selectedRecordId)
+              .eq("user_id", user.id)
+              .select()
+              .single();
+
+      if (error) {
+        console.error("保存エラー:", error.message);
+        console.log("エラーコード:", error.code);
+        console.log("詳細:", error.details);
+        console.log("ヒント:", error.hint);
+        return;
+      }
+
+      if (!data) return;
+
+      setRecords((prev) => {
+        const dayRecords = prev[dateKey] ?? [];
+
+        const updatedRecords =
+          selectedRecordId === null
+            ? [...dayRecords, data]
+            : dayRecords.map((record) =>
+                record.id === data.id ? data : record,
+              );
+
+        return {
+          ...prev,
+          [dateKey]: updatedRecords,
+        };
+      });
+
+      closeModal();
+    } catch (error) {
+      console.error("保存エラー:", error);
+      alert("予定の保存に失敗しました");
+    } finally {
+      setIsRecordSaving(false);
+    }
   };
 
   const year = currentDate.getFullYear();
@@ -1368,7 +1380,14 @@ export default function Home() {
 
       {selectedDay !== null && (
         <div className={`modal-overlay ${isModalClosing ? "closing" : ""}`}>
-          <div className="day-modal">
+          {isRecordSaving && (
+            <div className="record-saving-overlay" role="status">
+              <div className="loading-spinner" aria-hidden="true" />
+              <p>SAVING</p>
+            </div>
+          )}
+
+          <div className="day-modal" inert={isRecordSaving || isModalClosing}>
             <button className="close-button" onClick={closeModal}>
               ×
             </button>
