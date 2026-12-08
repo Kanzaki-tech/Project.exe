@@ -2283,7 +2283,7 @@ export default function Home() {
                   ))}
                 </>
               )}
-              <p className="deadline-section-label">ACTIVE</p>
+              <p className="deadline-section-label active-label">ACTIVE</p>
 
               {activeDeadlineRecords.map(({ date, record }) => {
                 const daysLeft = getDaysLeftByDate(date);

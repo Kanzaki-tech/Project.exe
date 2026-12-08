@@ -3162,3 +3162,16 @@ textarea.ai-preview-input {
   border-color: white;
   color: #080808;
 }
+/* ACTIVE - 黄色 */
+
+.deadline-section-label.active-label {
+  color: #f5cf65;
+  border-bottom-color: rgba(245, 207, 101, 0.3);
+}
+
+/* COMPLETED - 緑色 */
+
+.deadline-section-label.completed-label {
+  color: #69d99a;
+  border-bottom-color: rgba(105, 217, 154, 0.3);
+}
