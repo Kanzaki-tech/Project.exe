@@ -1378,15 +1378,15 @@ export default function Home() {
         })}
       </div>
 
+      {isRecordSaving && (
+        <div className="record-saving-overlay" role="status">
+          <div className="loading-spinner" aria-hidden="true" />
+          <p>SAVING</p>
+        </div>
+      )}
+
       {selectedDay !== null && (
         <div className={`modal-overlay ${isModalClosing ? "closing" : ""}`}>
-          {isRecordSaving && (
-            <div className="record-saving-overlay" role="status">
-              <div className="loading-spinner" aria-hidden="true" />
-              <p>SAVING</p>
-            </div>
-          )}
-
           <div className="day-modal" inert={isRecordSaving || isModalClosing}>
             <button className="close-button" onClick={closeModal}>
               ×
