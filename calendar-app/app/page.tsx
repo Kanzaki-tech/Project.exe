@@ -145,6 +145,34 @@ export default function Home() {
 
   const [previewNoiseRun, setPreviewNoiseRun] = useState(0);
   const [isNoiseEnabled, setIsNoiseEnabled] = useState(true);
+  const [snowflakes, setSnowflakes] = useState<
+    {
+      left: number;
+      size: number;
+      duration: number;
+      delay: number;
+      opacity: number;
+      drift: number;
+    }[]
+  >([]);
+
+  useEffect(() => {
+    if (!isNoiseEnabled) {
+      setSnowflakes([]);
+      return;
+    }
+
+    setSnowflakes(
+      Array.from({ length: 60 }, () => ({
+        left: Math.random() * 100,
+        size: 1 + Math.random() * 3,
+        duration: 8 + Math.random() * 12,
+        delay: Math.random() * -20,
+        opacity: 0.15 + Math.random() * 0.65,
+        drift: Math.random() * 60 - 30,
+      })),
+    );
+  }, [isNoiseEnabled]);
 
   useEffect(() => {
     try {
@@ -1365,6 +1393,27 @@ export default function Home() {
         showLoginIntro ? "login-intro-active" : ""
       }`}
     >
+      {isNoiseEnabled && (
+        <div className="snow-overlay" aria-hidden="true">
+          {snowflakes.map((flake, index) => (
+            <span
+              key={index}
+              className="snowflake"
+              style={
+                {
+                  left: `${flake.left}%`,
+                  width: `${flake.size}px`,
+                  height: `${flake.size}px`,
+                  opacity: flake.opacity,
+                  animationDuration: `${flake.duration}s`,
+                  animationDelay: `${flake.delay}s`,
+                  "--snow-drift": `${flake.drift}px`,
+                } as React.CSSProperties
+              }
+            />
+          ))}
+        </div>
+      )}
       {showLoginIntro && (
         <div className="login-intro">
           <h1>Vela・Nova</h1>

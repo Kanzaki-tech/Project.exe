@@ -3399,3 +3399,47 @@ textarea.ai-preview-input {
     top: auto;
   }
 }
+/* ==================== SNOW EFFECT ==================== */
+
+.snow-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 450;
+
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.snowflake {
+  position: absolute;
+  top: -10px;
+
+  background: #fff;
+  border-radius: 50%;
+
+  box-shadow: 0 0 5px rgba(255, 255, 255, 0.4);
+
+  animation: snowFall linear infinite;
+}
+
+@keyframes snowFall {
+  0% {
+    transform: translate(0, -10px);
+  }
+
+  50% {
+    transform: translate(var(--snow-drift), 50dvh);
+  }
+
+  100% {
+    transform: translate(0, calc(100dvh + 20px));
+  }
+}
+
+/* アニメーション軽減設定への対応 */
+
+@media (prefers-reduced-motion: reduce) {
+  .snow-overlay {
+    display: none;
+  }
+}
