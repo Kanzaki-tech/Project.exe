@@ -1857,37 +1857,87 @@ export default function Home() {
             </h2>
 
             {selectedDayRecords.length > 0 && (
-              <div className="day-record-list">
-                <p className="input-label">この日の予定</p>
+              <div
+                className={`day-record-list ${
+                  selectedRecordId === null ? "is-new-record" : ""
+                }`}
+              >
+                <div className="day-record-list-header">
+                  <p>登録済みの予定</p>
+                  <span>{selectedDayRecords.length}件</span>
+                </div>
 
-                {selectedDayRecords.map((record) => (
-                  <div
-                    className="day-record-item"
-                    key={record.id}
-                    onClick={() => {
-                      setSelectedRecordId(record.id);
-                      setTitle(record.title);
-                      setMemo(record.memo);
-                      setGoal(record.goal);
-                      setStatus(record.status);
-                      setEventTime(record.event_time ?? "");
-                      setReminderUnit(record.reminder_unit);
-                      setReminderValue(record.reminder_value);
-                      setReminderTime(record.reminder_time ?? "09:00");
-                      setReminders(getRecordReminders(record));
-                      setEndTime(record.end_time ?? "");
-                    }}
-                  >
-                    <span>
-                      {record.event_time?.slice(0, 5) ?? "時刻未設定"}
-                    </span>
-                    <span>{record.title}</span>
-                  </div>
-                ))}
+                <div className="day-record-scroll">
+                  {[...selectedDayRecords]
+                    .sort((a, b) =>
+                      (a.event_time ?? "24:00").localeCompare(
+                        b.event_time ?? "24:00",
+                      ),
+                    )
+                    .map((record) => (
+                      <details
+                        key={record.id}
+                        className="day-record-detail"
+                        data-status={record.status}
+                      >
+                        <summary className="day-record-summary">
+                          <div>
+                            <p className="day-record-time">
+                              {record.event_time?.slice(0, 5) ?? "時刻未設定"}
+                              {record.end_time &&
+                                ` — ${record.end_time.slice(0, 5)}`}
+                            </p>
+
+                            <h4>{record.title}</h4>
+                          </div>
+
+                          <span className="day-record-status">
+                            {record.status}
+                          </span>
+                        </summary>
+
+                        <div className="day-record-description">
+                          <p>メモ：{record.memo || "なし"}</p>
+                          <p>目標：{record.goal || "なし"}</p>
+
+                          <button
+                            type="button"
+                            className="day-record-edit-button"
+                            onClick={() => {
+                              if (selectedDay === null) return;
+
+                              if (
+                                selectedRecordId === null &&
+                                (title.trim() ||
+                                  memo.trim() ||
+                                  goal.trim() ||
+                                  eventTime ||
+                                  endTime ||
+                                  reminders.length > 0 ||
+                                  status !== "未着手") &&
+                                !window.confirm(
+                                  "新しい予定の入力内容を破棄して編集しますか？",
+                                )
+                              ) {
+                                return;
+                              }
+
+                              openDay(
+                                selectedDay,
+                                getDateKey(selectedDay),
+                                record.id,
+                              );
+                            }}
+                          >
+                            EDIT
+                          </button>
+                        </div>
+                      </details>
+                    ))}
+                </div>
               </div>
             )}
-
-            {selectedDayRecords.length > 0 && (
+            {selectedDayRecords.length > 0 && selectedRecordId !== null && (
               <button
                 type="button"
                 className="add-record-button"
@@ -1902,6 +1952,7 @@ export default function Home() {
                   setReminderUnit(null);
                   setReminderValue(null);
                   setReminderTime("09:00");
+
                   if (reminders.length > 0) {
                     setExitingReminders(reminders);
                   }
@@ -1912,7 +1963,6 @@ export default function Home() {
                 ＋ 新しい予定を追加
               </button>
             )}
-
             <input
               type="text"
               placeholder="タイトルを入力"
