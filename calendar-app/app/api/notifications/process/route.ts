@@ -20,6 +20,14 @@ export async function POST(request: Request) {
       { status: 401 },
     );
   }
+  const jobId = new URL(request.url).searchParams.get("jobId");
+
+if (jobId !== null && process.env.NODE_ENV !== "development") {
+  return NextResponse.json(
+    { error: "開発環境専用の機能です" },
+    { status: 403 }
+  );
+}
 // 異常終了した通知を復旧する
 const { error: recoveryError } = await supabaseAdmin
   .rpc("recover_stale_notification_jobs");
@@ -32,14 +40,7 @@ if (recoveryError) {
     { status: 500 }
   );
 }
-  const jobId = new URL(request.url).searchParams.get("jobId");
-
-if (jobId !== null && process.env.NODE_ENV !== "development") {
-  return NextResponse.json(
-    { error: "開発環境専用の機能です" },
-    { status: 403 }
-  );
-}
+  
 
 let query = supabaseAdmin
   .from("notification_jobs")

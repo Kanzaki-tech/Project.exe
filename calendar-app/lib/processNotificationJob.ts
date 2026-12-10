@@ -113,7 +113,8 @@ try {
 const status =
   sent || emailMessageId !== null ? "sent" : "failed";
 
-const { error: updateError } = await supabaseAdmin
+const { data: finalizedJob, error: updateError } =
+  await supabaseAdmin
   .from("notification_jobs")
   .update({
     status,
@@ -126,9 +127,13 @@ const { error: updateError } = await supabaseAdmin
   .eq("id", job.id)
   .eq("status", "processing")
   .eq("scheduled_at", job.scheduled_at)
-  .eq("attempts", attempts);
+  .eq("attempts", attempts)
+.select("id")
+.maybeSingle();
 
 if (updateError) throw updateError;
+
+if (!finalizedJob) return "skipped";
 
 return status;
 };

@@ -1,0 +1,23 @@
+
+# Next.js generated files
+.next/
+# Dependencies
+node_modules/
+
+# Next.js
+.next/
+out/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Vercel
+.vercel/
+
+# macOS
+.DS_Store
+
+# TypeScript
+*.tsbuildinfo
