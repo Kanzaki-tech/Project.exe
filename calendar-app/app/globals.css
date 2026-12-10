@@ -3829,3 +3829,44 @@ textarea.ai-preview-input {
     min-width: 0;
   }
 }
+/* スマートフォン向けモーダル調整 */
+@media (max-width: 600px) {
+  .hover-card {
+    width: calc(100% - 32px);
+    max-width: 486px;
+    max-height: 80dvh;
+    box-sizing: border-box;
+    padding: 24px 20px;
+    overflow-wrap: anywhere;
+  }
+
+  .modal-overlay {
+    padding: 20px 12px;
+  }
+
+  .day-modal {
+    padding: 24px 16px;
+    border-radius: 18px;
+  }
+
+  .day-modal input,
+  .day-modal textarea {
+    font-size: 16px;
+  }
+
+  .day-modal textarea {
+    min-height: 100px;
+  }
+
+  .record-fields {
+    gap: 14px;
+  }
+
+  .status-options {
+    gap: 6px;
+  }
+
+  .status-option {
+    padding: 12px 4px;
+  }
+}
