@@ -3738,3 +3738,48 @@ textarea.ai-preview-input {
   font-size: 12px;
   line-height: 1.6;
 }
+/* スマートフォン向けカレンダー */
+@media (max-width: 600px) {
+  .calendar-page {
+    padding: 24px 10px;
+  }
+
+  .calendar-day {
+    height: 80px;
+    padding: 4px;
+  }
+
+  .calendar-day > span:first-child,
+  .calendar-day.today > span:first-child {
+    top: 4px;
+    left: 4px;
+    width: 22px;
+    height: 22px;
+    font-size: 12px;
+  }
+
+  .calendar-day .record-preview {
+    margin-top: 26px;
+  }
+
+  .calendar-day .record-preview p {
+    font-size: 10px;
+  }
+
+  .calendar-day .record-preview small {
+    font-size: 9px;
+  }
+
+  .calendar-day .record-preview .status-badge {
+    display: none;
+  }
+
+  .calendar-day .deadline {
+    display: none;
+  }
+
+  .calendar-day .more-records {
+    margin-top: 2px;
+    font-size: 9px;
+  }
+}
