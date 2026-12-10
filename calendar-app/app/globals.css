@@ -3428,11 +3428,11 @@ textarea.ai-preview-input {
   }
 
   50% {
-    transform: translate(var(--snow-drift), 50dvh);
+    transform: translate(var(--snow-drift), 50svh);
   }
 
   100% {
-    transform: translate(0, calc(100dvh + 20px));
+    transform: translate(0, calc(100svh + 20px));
   }
 }
 
@@ -3868,5 +3868,36 @@ textarea.ai-preview-input {
 
   .status-option {
     padding: 12px 4px;
+  }
+}
+/* スマートフォン向けスクロール改善 */
+@media (max-width: 600px) {
+  .calendar-page {
+    min-height: 100svh;
+    box-sizing: border-box;
+  }
+
+  .calendar-day {
+    overflow: hidden;
+    transition: background-color 0.2s ease;
+  }
+
+  .calendar-day.preview-open {
+    overflow: visible;
+  }
+
+  .calendar-bottom-actions > button {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .modal-overlay,
+  .hover-card-content,
+  .day-record-scroll {
+    overscroll-behavior-y: contain;
+  }
+
+  .hover-card {
+    max-height: 80svh;
   }
 }
