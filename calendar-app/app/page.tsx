@@ -423,19 +423,46 @@ export default function Home() {
         return;
       }
 
-      const { data, error } = await supabase
-        .from("records")
-        .select("*")
-        .eq("user_id", user.id);
+      const PAGE_SIZE = 500;
+
+      const fetchPage = (afterId?: string) => {
+        const query = supabase
+          .from("records")
+          .select("*")
+          .eq("user_id", user.id)
+          .order("id", { ascending: true })
+          .limit(PAGE_SIZE);
+
+        return afterId === undefined ? query : query.gt("id", afterId);
+      };
+
+      // 最初の500件を取得
+      const { data, error } = await fetchPage();
 
       if (!isActive) return;
 
-      if (error) {
-        console.error("Supabaseエラー:", error.message);
-        console.log("エラーコード:", error.code);
-        console.log("詳細:", error.details);
-        console.log("ヒント:", error.hint);
+      if (error || !data) {
+        console.error("予定取得エラー:", error?.message);
         return;
+      }
+
+      let page = data;
+
+      // まだ取得していない予定があれば繰り返す
+      while (page.length === PAGE_SIZE) {
+        const lastId = page[page.length - 1].id;
+
+        const { data: nextPage, error: nextError } = await fetchPage(lastId);
+
+        if (!isActive) return;
+
+        if (nextError || !nextPage) {
+          console.error("予定取得エラー:", nextError?.message);
+          return;
+        }
+
+        data.push(...nextPage);
+        page = nextPage;
       }
 
       const convertedRecords: Record<
@@ -789,9 +816,13 @@ export default function Home() {
 
       if (error) {
         console.error("保存エラー:", error.message);
-        console.log("エラーコード:", error.code);
-        console.log("詳細:", error.details);
-        console.log("ヒント:", error.hint);
+
+        if (error.code === "PT429") {
+          alert(error.message);
+        } else {
+          alert("予定の保存に失敗しました");
+        }
+
         return;
       }
 
@@ -1350,11 +1381,48 @@ export default function Home() {
     }
   };
   const signOut = async () => {
+    let pushCleanupFailed = false;
+
+    try {
+      if (user && "serviceWorker" in navigator) {
+        const registration = await navigator.serviceWorker.getRegistration();
+
+        const subscription = await registration?.pushManager?.getSubscription();
+
+        if (subscription) {
+          const { error } = await supabase
+            .from("push_subscriptions")
+            .delete()
+            .eq("user_id", user.id)
+            .eq("endpoint", subscription.endpoint);
+
+          if (error) {
+            console.error("Push購読情報の削除エラー:", error.message);
+            pushCleanupFailed = true;
+          }
+
+          const unsubscribed = await subscription.unsubscribe();
+
+          if (!unsubscribed) {
+            pushCleanupFailed = true;
+          }
+        }
+      }
+    } catch (error) {
+      console.error("Push購読解除エラー:", error);
+      pushCleanupFailed = true;
+    }
+
     const { error } = await supabase.auth.signOut();
 
     if (error) {
       console.error("ログアウトエラー:", error);
+      alert("ログアウトに失敗しました");
       return;
+    }
+
+    if (pushCleanupFailed) {
+      alert("ログアウトしましたが、通知の解除を確認できませんでした。");
     }
 
     console.log("ログアウト成功");
@@ -1476,6 +1544,13 @@ export default function Home() {
 
       if (error) {
         console.error("購読情報の保存エラー:", error.message);
+
+        if (error.code === "PT429") {
+          alert(error.message);
+        } else {
+          alert("Push通知の登録に失敗しました");
+        }
+
         return;
       }
 
