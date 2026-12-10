@@ -603,7 +603,7 @@ export default function Home() {
       icon: "▤",
       title: "DEADLINES",
       description: "予定の期限や進捗状況をまとめて確認できます。",
-      target: ".deadline-button",
+      target: ".deadline-button:not(.feedback-button)",
     },
   ];
   const tutorialTargetSelector = tutorialSteps[tutorialStep]?.target ?? null;

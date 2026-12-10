@@ -3819,11 +3819,13 @@ textarea.ai-preview-input {
     justify-content: center;
   }
 }
-.search-box {
-  width: 100%;
-  box-sizing: border-box;
-}
+@media (max-width: 600px) {
+  .search-box {
+    width: 100%;
+    box-sizing: border-box;
+  }
 
-.search-box input {
-  min-width: 0;
+  .search-box input {
+    min-width: 0;
+  }
 }
