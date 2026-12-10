@@ -3901,3 +3901,10 @@ textarea.ai-preview-input {
     max-height: 80svh;
   }
 }
+@media (max-width: 600px) {
+  .login-intro h1 {
+    font-size: clamp(32px, 12vw, 64px);
+    white-space: nowrap;
+    text-align: center;
+  }
+}
