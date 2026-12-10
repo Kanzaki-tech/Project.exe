@@ -3902,9 +3902,21 @@ textarea.ai-preview-input {
   }
 }
 @media (max-width: 600px) {
+  .login-intro {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 16px;
+    box-sizing: border-box;
+  }
+
   .login-intro h1 {
-    font-size: clamp(32px, 12vw, 64px);
+    width: 100%;
+    margin: 0;
+    font-size: clamp(28px, 10vw, 60px);
+    letter-spacing: 0.03em;
     white-space: nowrap;
     text-align: center;
+    line-height: 1.2;
   }
 }
