@@ -1569,7 +1569,7 @@ export default function Home() {
   }
   if (!user) {
     return (
-      <main className={`calendar-page ${shipporiMincho.className}`}>
+      <main className={`calendar-page auth-page ${shipporiMincho.className}`}>
         <div className="auth-container">
           <h1>Calendar</h1>
 

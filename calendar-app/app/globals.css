@@ -3921,27 +3921,46 @@ textarea.ai-preview-input {
   }
 }
 /* スマートフォン版のログイン画面調整 */
-@media (max-width: 600px) {
-  .auth-container {
-    width: 100%;
-    max-width: 420px;
-    box-sizing: border-box;
-    margin: 60px auto 0;
-    padding: 28px 20px;
-  }
+/* ログイン画面専用レイアウト */
+.auth-page {
+  width: 100%;
+  min-height: 100svh;
+  box-sizing: border-box;
+  padding: 24px 16px;
 
-  .auth-container input {
-    width: 100%;
-    min-width: 0;
-    box-sizing: border-box;
-    font-size: 16px;
-  }
+  display: flex;
+  align-items: center;
+  justify-content: center;
 
-  .auth-container h1 {
-    font-size: clamp(28px, 10vw, 48px);
-  }
+  overflow-x: clip;
+}
 
-  .auth-container p {
-    overflow-wrap: anywhere;
-  }
+.auth-page .auth-container {
+  width: 100%;
+  max-width: 500px;
+  min-width: 0;
+  box-sizing: border-box;
+  margin: 0;
+  padding: clamp(20px, 5vw, 40px);
+}
+
+.auth-page .auth-container h1 {
+  font-size: clamp(28px, 10vw, 48px);
+  text-align: center;
+}
+
+.auth-page .auth-container p {
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.auth-page .auth-container input,
+.auth-page .auth-container button {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.auth-page .auth-container input {
+  font-size: 16px;
 }
