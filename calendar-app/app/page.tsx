@@ -730,6 +730,14 @@ export default function Home() {
 
   const year = currentDate.getFullYear();
   const month = currentDate.getMonth();
+  const season =
+    month >= 2 && month <= 4
+      ? "spring"
+      : month >= 5 && month <= 7
+        ? "summer"
+        : month >= 8 && month <= 10
+          ? "autumn"
+          : "winter";
   const getDateKey = (day: number) => {
     return `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
   };
@@ -1394,11 +1402,11 @@ export default function Home() {
       }`}
     >
       {isNoiseEnabled && (
-        <div className="snow-overlay" aria-hidden="true">
+        <div className={`snow-overlay season-${season}`} aria-hidden="true">
           {snowflakes.map((flake, index) => (
             <span
               key={index}
-              className="snowflake"
+              className={`snowflake particle-${season}`}
               style={
                 {
                   left: `${flake.left}%`,
