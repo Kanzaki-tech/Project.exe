@@ -20,6 +20,24 @@ type Reminder = {
   time?: string | null;
 };
 
+type EffectMode = "auto" | "spring" | "summer" | "autumn" | "winter" | "none";
+
+type EffectSettings = {
+  mode: EffectMode;
+  count: number;
+  speed: number;
+  size: number;
+  opacity: number;
+};
+
+const DEFAULT_EFFECT_SETTINGS: EffectSettings = {
+  mode: "auto",
+  count: 60,
+  speed: 1,
+  size: 1,
+  opacity: 1,
+};
+
 function getRecordReminders(record: {
   reminders: Reminder[] | null;
   reminder_unit: string | null;
@@ -145,6 +163,79 @@ export default function Home() {
 
   const [previewNoiseRun, setPreviewNoiseRun] = useState(0);
   const [isNoiseEnabled, setIsNoiseEnabled] = useState(true);
+  const [isEffectSettingsOpen, setIsEffectSettingsOpen] = useState(false);
+  const effectDialogRef = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const dialog = effectDialogRef.current;
+
+    if (!dialog) return;
+
+    if (isEffectSettingsOpen && !dialog.open) {
+      dialog.showModal();
+    } else if (!isEffectSettingsOpen && dialog.open) {
+      dialog.close();
+    }
+  }, [isEffectSettingsOpen]);
+
+  const [effectSettings, setEffectSettings] = useState<EffectSettings>(
+    DEFAULT_EFFECT_SETTINGS,
+  );
+  const [isEffectSettingsLoaded, setIsEffectSettingsLoaded] = useState(false);
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("vela-nova-effects");
+
+      if (!saved) return;
+
+      const parsed: Partial<EffectSettings> = JSON.parse(saved);
+
+      if (!parsed || typeof parsed !== "object") return;
+
+      const validModes: EffectMode[] = [
+        "auto",
+        "spring",
+        "summer",
+        "autumn",
+        "winter",
+        "none",
+      ];
+
+      const clamp = (
+        value: unknown,
+        min: number,
+        max: number,
+        fallback: number,
+      ) =>
+        typeof value === "number" && Number.isFinite(value)
+          ? Math.min(max, Math.max(min, value))
+          : fallback;
+
+      setEffectSettings({
+        mode:
+          parsed.mode && validModes.includes(parsed.mode)
+            ? parsed.mode
+            : "auto",
+        count: Math.round(clamp(parsed.count, 10, 150, 60)),
+        speed: clamp(parsed.speed, 0.5, 2, 1),
+        size: clamp(parsed.size, 0.5, 3, 1),
+        opacity: clamp(parsed.opacity, 0.1, 1, 1),
+      });
+    } catch {
+      console.error("演出設定の読み込みに失敗しました");
+    } finally {
+      setIsEffectSettingsLoaded(true);
+    }
+  }, []);
+  useEffect(() => {
+    if (!isEffectSettingsLoaded) return;
+
+    try {
+      localStorage.setItem("vela-nova-effects", JSON.stringify(effectSettings));
+    } catch {
+      console.error("演出設定の保存に失敗しました");
+    }
+  }, [effectSettings, isEffectSettingsLoaded]);
   const [snowflakes, setSnowflakes] = useState<
     {
       left: number;
@@ -163,7 +254,7 @@ export default function Home() {
     }
 
     setSnowflakes(
-      Array.from({ length: 60 }, () => ({
+      Array.from({ length: effectSettings.count }, () => ({
         left: Math.random() * 100,
         size: 1 + Math.random() * 3,
         duration: 8 + Math.random() * 12,
@@ -172,7 +263,7 @@ export default function Home() {
         drift: Math.random() * 60 - 30,
       })),
     );
-  }, [isNoiseEnabled]);
+  }, [isNoiseEnabled, effectSettings.count]);
 
   useEffect(() => {
     try {
@@ -730,7 +821,7 @@ export default function Home() {
 
   const year = currentDate.getFullYear();
   const month = currentDate.getMonth();
-  const season =
+  const autoSeason =
     month >= 2 && month <= 4
       ? "spring"
       : month >= 5 && month <= 7
@@ -738,6 +829,9 @@ export default function Home() {
         : month >= 8 && month <= 10
           ? "autumn"
           : "winter";
+
+  const season =
+    effectSettings.mode === "auto" ? autoSeason : effectSettings.mode;
   const getDateKey = (day: number) => {
     return `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
   };
@@ -1401,7 +1495,7 @@ export default function Home() {
         showLoginIntro ? "login-intro-active" : ""
       }`}
     >
-      {isNoiseEnabled && (
+      {isNoiseEnabled && season !== "none" && (
         <div className={`snow-overlay season-${season}`} aria-hidden="true">
           {snowflakes.map((flake, index) => (
             <span
@@ -1410,12 +1504,13 @@ export default function Home() {
               style={
                 {
                   left: `${flake.left}%`,
-                  width: `${flake.size}px`,
-                  height: `${flake.size}px`,
-                  opacity: flake.opacity,
-                  animationDuration: `${flake.duration}s`,
+                  width: `${flake.size * effectSettings.size}px`,
+                  height: `${flake.size * effectSettings.size}px`,
+                  opacity: flake.opacity * effectSettings.opacity,
+                  animationDuration: `${flake.duration / effectSettings.speed}s`,
                   animationDelay: `${flake.delay}s`,
                   "--snow-drift": `${flake.drift}px`,
+                  "--particle-opacity": effectSettings.opacity,
                 } as React.CSSProperties
               }
             />
@@ -1606,6 +1701,18 @@ export default function Home() {
               onClick={toggleNoise}
             >
               FX {isNoiseEnabled ? "ON" : "OFF"}
+            </button>
+            <button
+              type="button"
+              className="notification-icon-button effect-settings-button"
+              aria-label="演出設定を開く"
+              aria-expanded={isEffectSettingsOpen}
+              onClick={() => {
+                setIsNotificationOpen(false);
+                setIsEffectSettingsOpen(true);
+              }}
+            >
+              ⚙
             </button>
           </div>
           <h1>Calendar</h1>
@@ -2508,6 +2615,123 @@ export default function Home() {
           </aside>
         </div>
       )}
+      <dialog
+        ref={effectDialogRef}
+        className="effect-settings-modal"
+        aria-labelledby="effect-settings-title"
+        onClose={() => setIsEffectSettingsOpen(false)}
+      >
+        <button
+          type="button"
+          className="ai-modal-close"
+          aria-label="設定画面を閉じる"
+          onClick={() => setIsEffectSettingsOpen(false)}
+        >
+          ×
+        </button>
+
+        <p className="ai-modal-label">VELA・NOVA / CUSTOMIZATION</p>
+
+        <h2 id="effect-settings-title">Visual Effects.</h2>
+
+        <p className="ai-modal-description">
+          自分好みのカレンダーにカスタマイズ。
+        </p>
+
+        <label className="effect-setting">
+          <span>演出の種類</span>
+
+          <select
+            value={effectSettings.mode}
+            onChange={(e) =>
+              setEffectSettings((prev) => ({
+                ...prev,
+                mode: e.target.value as EffectMode,
+              }))
+            }
+          >
+            <option value="auto">季節に合わせて自動切り替え</option>
+            <option value="spring">春 - 桜</option>
+            <option value="summer">夏 - 蛍</option>
+            <option value="autumn">秋 - 紅葉</option>
+            <option value="winter">冬 - 雪</option>
+            <option value="none">季節演出なし</option>
+          </select>
+        </label>
+
+        {(
+          [
+            {
+              key: "count",
+              label: "粒子の数",
+              min: 10,
+              max: 150,
+              step: 10,
+            },
+            {
+              key: "speed",
+              label: "速度",
+              min: 0.5,
+              max: 2,
+              step: 0.1,
+            },
+            {
+              key: "size",
+              label: "大きさ",
+              min: 0.5,
+              max: 3,
+              step: 0.1,
+            },
+            {
+              key: "opacity",
+              label: "透明度",
+              min: 0.1,
+              max: 1,
+              step: 0.05,
+            },
+          ] as const
+        ).map((setting) => (
+          <label key={setting.key} className="effect-setting">
+            <div className="effect-setting-header">
+              <span>{setting.label}</span>
+
+              <span>
+                {setting.key === "count"
+                  ? `${effectSettings.count}個`
+                  : setting.key === "opacity"
+                    ? `${Math.round(effectSettings.opacity * 100)}%`
+                    : `${effectSettings[setting.key].toFixed(1)}x`}
+              </span>
+            </div>
+
+            <input
+              type="range"
+              min={setting.min}
+              max={setting.max}
+              step={setting.step}
+              value={effectSettings[setting.key]}
+              onChange={(e) =>
+                setEffectSettings((prev) => ({
+                  ...prev,
+                  [setting.key]: Number(e.target.value),
+                }))
+              }
+            />
+          </label>
+        ))}
+
+        {!isNoiseEnabled && (
+          <p className="effect-settings-notice">FXがOFFになっています。</p>
+        )}
+
+        <button
+          type="button"
+          className="effect-reset-button"
+          onClick={() => setEffectSettings({ ...DEFAULT_EFFECT_SETTINGS })}
+        >
+          RESET TO DEFAULT
+        </button>
+      </dialog>
       {isFeedbackOpen && (
         <div
           className="ai-modal-overlay"
