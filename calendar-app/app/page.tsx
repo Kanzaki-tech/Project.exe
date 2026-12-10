@@ -2970,20 +2970,27 @@ export default function Home() {
           </div>
         </div>
       )}
-      <button
-        type="button"
-        className="deadline-button feedback-button"
-        onClick={openFeedbackModal}
-      >
-        FEEDBACK
-      </button>
+      <div className="calendar-bottom-actions">
+        <button
+          type="button"
+          className="deadline-button feedback-button"
+          onClick={openFeedbackModal}
+        >
+          FEEDBACK
+        </button>
 
-      <button className="deadline-button" onClick={openDeadlinePanel}>
-        DEADLINES
-      </button>
-      <button type="button" className="logout-button" onClick={signOut}>
-        LOGOUT
-      </button>
+        <button type="button" className="logout-button" onClick={signOut}>
+          LOGOUT
+        </button>
+
+        <button
+          type="button"
+          className="deadline-button"
+          onClick={openDeadlinePanel}
+        >
+          DEADLINES
+        </button>
+      </div>
       {isTimePickerOpen && (
         <div className="time-picker-overlay">
           <div className="time-picker-modal">
