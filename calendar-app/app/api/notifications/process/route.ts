@@ -42,11 +42,41 @@ if (recoveryError) {
 }
   
 
+const now = new Date();
+
+const cutoff = new Date(
+  now.getTime() - 5 * 60 * 1000
+).toISOString();
+
+// 5分以上遅延した通知をキャンセルする
+let expiredQuery = supabaseAdmin
+  .from("notification_jobs")
+  .update({ status: "cancelled" })
+  .eq("status", "pending")
+  .lt("scheduled_at", cutoff);
+
+if (jobId !== null) {
+  expiredQuery = expiredQuery.eq("id", jobId);
+}
+
+const { error: expireError } = await expiredQuery;
+
+if (expireError) {
+  console.error("期限切れ通知の処理に失敗しました");
+
+  return NextResponse.json(
+    { error: "期限切れ通知の処理に失敗しました" },
+    { status: 500 }
+  );
+}
+
+// 送信可能な通知のみ取得する
 let query = supabaseAdmin
   .from("notification_jobs")
   .select("*")
   .eq("status", "pending")
-  .lte("scheduled_at", new Date().toISOString());
+  .gte("scheduled_at", cutoff)
+  .lte("scheduled_at", now.toISOString());
 
 if (jobId !== null) {
   query = query.eq("id", jobId);

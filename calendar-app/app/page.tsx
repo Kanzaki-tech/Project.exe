@@ -300,6 +300,9 @@ export default function Home() {
     "bug" | "feature" | "other"
   >("bug");
   const [feedbackMessage, setFeedbackMessage] = useState("");
+  const [isFeedbackSending, setIsFeedbackSending] = useState(false);
+  const [feedbackError, setFeedbackError] = useState("");
+  const [feedbackSuccess, setFeedbackSuccess] = useState(false);
   const [tutorialTarget, setTutorialTarget] = useState<{
     selector: string;
     top: number;
@@ -1040,8 +1043,57 @@ export default function Home() {
   };
 
   const openFeedbackModal = () => {
+    setFeedbackError("");
+    setFeedbackSuccess(false);
+
     setFeedbackNoiseLines(createNoiseLines());
     setIsFeedbackOpen(true);
+  };
+
+  const sendFeedback = async () => {
+    if (isFeedbackSending) return;
+
+    setFeedbackError("");
+    setFeedbackSuccess(false);
+
+    const message = feedbackMessage.trim();
+
+    if (!message) {
+      setFeedbackError("内容を入力してください。");
+      return;
+    }
+
+    if (message.length > 2000) {
+      setFeedbackError("2000文字以内で入力してください。");
+      return;
+    }
+
+    setIsFeedbackSending(true);
+
+    try {
+      const { error } = await supabase.from("app_feedback").insert({
+        category: feedbackCategory,
+        message: message,
+      });
+
+      if (error) {
+        if (error.code === "PT429") {
+          setFeedbackError(
+            "投稿は1日5件まで、60秒以上の間隔を空けて送信してください。",
+          );
+          return;
+        }
+
+        throw error;
+      }
+
+      setFeedbackSuccess(true);
+      setFeedbackMessage("");
+    } catch {
+      setFeedbackError("送信に失敗しました。もう一度お試しください。");
+    } finally {
+      setIsFeedbackSending(false);
+    }
   };
 
   const openDeadlinePanel = () => {
@@ -2735,7 +2787,11 @@ export default function Home() {
       {isFeedbackOpen && (
         <div
           className="ai-modal-overlay"
-          onClick={() => setIsFeedbackOpen(false)}
+          onClick={() => {
+            if (!isFeedbackSending) {
+              setIsFeedbackOpen(false);
+            }
+          }}
         >
           <div
             className="ai-modal feedback-modal"
@@ -2764,6 +2820,7 @@ export default function Home() {
             <button
               type="button"
               className="ai-modal-close"
+              disabled={isFeedbackSending}
               onClick={() => setIsFeedbackOpen(false)}
             >
               ×
@@ -2790,6 +2847,7 @@ export default function Home() {
                     feedbackCategory === category.value ? "active" : ""
                   }`}
                   aria-pressed={feedbackCategory === category.value}
+                  disabled={isFeedbackSending}
                   onClick={() =>
                     setFeedbackCategory(
                       category.value as "bug" | "feature" | "other",
@@ -2807,6 +2865,7 @@ export default function Home() {
               maxLength={2000}
               aria-label="フィードバック内容"
               placeholder="ご意見・ご要望を入力してください..."
+              disabled={isFeedbackSending}
             />
 
             <p className="feedback-count">{feedbackMessage.length} / 2000</p>
@@ -2814,9 +2873,24 @@ export default function Home() {
             <p className="feedback-notice">
               個人情報やパスワードなどは入力しないでください。
             </p>
+            {feedbackError && (
+              <p className="feedback-error" role="alert">
+                {feedbackError}
+              </p>
+            )}
 
-            <button type="button" className="ai-generate-button" disabled>
-              SEND FEEDBACK →
+            {feedbackSuccess && (
+              <p className="feedback-success" role="status">
+                フィードバックを送信しました。 ご協力ありがとうございます。
+              </p>
+            )}
+            <button
+              type="button"
+              className="ai-generate-button"
+              onClick={sendFeedback}
+              disabled={isFeedbackSending || !feedbackMessage.trim()}
+            >
+              {isFeedbackSending ? "SENDING..." : "SEND FEEDBACK →"}
             </button>
           </div>
         </div>

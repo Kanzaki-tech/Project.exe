@@ -3727,3 +3727,14 @@ textarea.ai-preview-input {
     transform: none;
   }
 }
+.feedback-error {
+  color: #ff6b6b;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.feedback-success {
+  color: #86efac;
+  font-size: 12px;
+  line-height: 1.6;
+}

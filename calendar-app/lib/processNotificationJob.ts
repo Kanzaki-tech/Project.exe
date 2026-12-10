@@ -14,6 +14,11 @@ export const processNotificationJob = async (
   job: NotificationJob,
 ) => {
   const attempts = job.attempts + 1;
+  const claimNow = new Date();
+
+const claimCutoff = new Date(
+  claimNow.getTime() - 5 * 60 * 1000
+).toISOString();
 
   // 二重送信を防ぐため、処理中に変更する
   const { data: claimed, error: claimError } = await supabaseAdmin
@@ -27,10 +32,12 @@ export const processNotificationJob = async (
   processing_started_at: new Date().toISOString(),
 })
     .eq("id", job.id)
-    .eq("status", "pending")
-    .eq("scheduled_at", job.scheduled_at)
-    .select("id")
-    .maybeSingle();
+.eq("status", "pending")
+.eq("scheduled_at", job.scheduled_at)
+.gte("scheduled_at", claimCutoff)
+.lte("scheduled_at", claimNow.toISOString())
+.select("id")
+.maybeSingle();
 
   if (claimError) throw claimError;
   if (!claimed) return "skipped";
@@ -85,11 +92,11 @@ const { data: recordedPush, error: pushUpdateError } =
       sent_at: sent ? new Date().toISOString() : null,
     })
     .eq("id", job.id)
-    .eq("status", "processing")
-    .eq("scheduled_at", job.scheduled_at)
-    .eq("attempts", attempts)
-    .select("id")
-    .maybeSingle();
+.eq("status", "processing")
+.eq("scheduled_at", job.scheduled_at)
+.eq("attempts", attempts)
+.select("id")
+.maybeSingle();
 
 if (pushUpdateError) throw pushUpdateError;
 if (!recordedPush) return "skipped";
