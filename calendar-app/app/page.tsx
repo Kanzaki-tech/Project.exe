@@ -165,6 +165,7 @@ export default function Home() {
   const [previewNoiseRun, setPreviewNoiseRun] = useState(0);
   const [isNoiseEnabled, setIsNoiseEnabled] = useState(true);
   const [isEffectSettingsOpen, setIsEffectSettingsOpen] = useState(false);
+  const [isEffectSettingsClosing, setIsEffectSettingsClosing] = useState(false);
   const effectDialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -182,6 +183,26 @@ export default function Home() {
   const [effectSettings, setEffectSettings] = useState<EffectSettings>(
     DEFAULT_EFFECT_SETTINGS,
   );
+  const closeEffectSettings = () => {
+    if (isEffectSettingsClosing) return;
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setIsEffectSettingsOpen(false);
+      return;
+    }
+
+    setIsEffectSettingsClosing(true);
+  };
+
+  useEffect(() => {
+    if (!isEffectSettingsClosing) return;
+
+    const timer = window.setTimeout(() => {
+      setIsEffectSettingsOpen(false);
+    }, 350);
+
+    return () => window.clearTimeout(timer);
+  }, [isEffectSettingsClosing]);
   const [isEffectSettingsLoaded, setIsEffectSettingsLoaded] = useState(false);
   useEffect(() => {
     try {
@@ -2874,15 +2895,25 @@ export default function Home() {
       )}
       <dialog
         ref={effectDialogRef}
-        className="effect-settings-modal"
+        className={`effect-settings-modal ${
+          isEffectSettingsClosing ? "closing" : ""
+        }`}
         aria-labelledby="effect-settings-title"
-        onClose={() => setIsEffectSettingsOpen(false)}
+        onClose={() => {
+          setIsEffectSettingsOpen(false);
+          setIsEffectSettingsClosing(false);
+        }}
+        onCancel={(e) => {
+          e.preventDefault();
+          closeEffectSettings();
+        }}
       >
         <button
           type="button"
           className="ai-modal-close"
           aria-label="設定画面を閉じる"
-          onClick={() => setIsEffectSettingsOpen(false)}
+          onClick={closeEffectSettings}
+          disabled={isEffectSettingsClosing}
         >
           ×
         </button>
