@@ -3044,6 +3044,61 @@ textarea.ai-preview-input {
   transform: translate(-50%, var(--tutorial-offset)) scaleX(1);
 }
 
+/* チュートリアルカードの位置移動アニメーション */
+
+.tutorial-overlay {
+  --tutorial-top: 50%;
+  --tutorial-left: 50%;
+  --tutorial-offset: -50%;
+}
+
+.tutorial-overlay.is-guided {
+  --tutorial-top: calc(var(--tutorial-target-bottom) + 48px);
+
+  --tutorial-left: clamp(
+    min(256px, 50%),
+    var(--tutorial-target-x),
+    max(calc(100% - 256px), 50%)
+  );
+
+  --tutorial-offset: 0%;
+}
+
+.tutorial-overlay.is-guided.target-bottom {
+  --tutorial-top: calc(var(--tutorial-target-top) - 48px);
+  --tutorial-offset: -100%;
+}
+
+.tutorial-overlay .tutorial-modal {
+  position: absolute;
+  top: var(--tutorial-top);
+  left: var(--tutorial-left);
+
+  transform: translate(-50%, var(--tutorial-offset)) scaleX(0.85);
+
+  transition:
+    top 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    left 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.6s ease;
+}
+
+.tutorial-overlay.is-guided .tutorial-modal {
+  width: min(480px, calc(100% - 32px));
+
+  max-height: max(0px, calc(100% - var(--tutorial-top) - 16px));
+
+  overflow-y: auto;
+}
+
+.tutorial-overlay.is-guided.target-bottom .tutorial-modal {
+  max-height: max(0px, calc(var(--tutorial-top) - 16px));
+}
+
+.tutorial-overlay.is-open .tutorial-modal {
+  transform: translate(-50%, var(--tutorial-offset)) scaleX(1);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .tutorial-overlay .tutorial-modal {
     transition: none;
@@ -4003,4 +4058,42 @@ textarea.ai-preview-input {
 
 .auth-return-link:hover {
   opacity: 0.8;
+}
+/* チュートリアルガイドのコンパクト化 */
+
+.tutorial-pointer {
+  font-size: 24px;
+}
+
+.tutorial-overlay.is-guided .tutorial-content {
+  min-height: 0;
+  padding: 16px 0;
+}
+
+.tutorial-overlay.is-guided .tutorial-progress {
+  margin: 8px 0 16px;
+}
+
+@media (max-width: 600px) {
+  .tutorial-overlay.is-guided .tutorial-modal {
+    padding: 16px;
+    border-radius: 16px;
+  }
+
+  .tutorial-overlay.is-guided .tutorial-content h2 {
+    font-size: 20px;
+    margin-bottom: 8px;
+  }
+
+  .tutorial-overlay.is-guided .tutorial-content p {
+    font-size: 12px;
+  }
+
+  .tutorial-overlay.is-guided .tutorial-actions {
+    gap: 6px;
+  }
+
+  .tutorial-overlay.is-guided .tutorial-actions button {
+    padding: 10px 12px;
+  }
 }

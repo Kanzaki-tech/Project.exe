@@ -1774,6 +1774,17 @@ export default function Home() {
   ${activeTutorialTarget ? "is-guided" : ""}
   ${activeTutorialTarget?.atBottom ? "target-bottom" : ""}
 `}
+        style={
+          activeTutorialTarget
+            ? ({
+                "--tutorial-target-x": `${activeTutorialTarget.left + activeTutorialTarget.width / 2}px`,
+
+                "--tutorial-target-top": `${activeTutorialTarget.top}px`,
+
+                "--tutorial-target-bottom": `${activeTutorialTarget.top + activeTutorialTarget.height}px`,
+              } as React.CSSProperties)
+            : undefined
+        }
         inert={!isTutorialOpen}
         role="dialog"
         aria-modal={isTutorialOpen}
