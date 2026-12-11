@@ -287,6 +287,8 @@ export default function Home() {
   const [isSignUp, setIsSignUp] = useState(false);
   const [authError, setAuthError] = useState("");
   const [authMessage, setAuthMessage] = useState("");
+  const [isResetMode, setIsResetMode] = useState(false);
+  const [isResetSending, setIsResetSending] = useState(false);
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
   const [isRecordSaving, setIsRecordSaving] = useState(false);
   const [isRecordDeleting, setIsRecordDeleting] = useState(false);
@@ -1336,6 +1338,45 @@ export default function Home() {
       setIsModalClosing(false);
     }, 350);
   };
+  const sendPasswordReset = async () => {
+    if (isResetSending) return;
+
+    setAuthError("");
+    setAuthMessage("");
+
+    if (!email.trim()) {
+      setAuthError("メールアドレスを入力してください");
+      return;
+    }
+
+    setIsResetSending(true);
+
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(
+        email.trim(),
+        {
+          redirectTo: `${window.location.origin}/reset-password`,
+        },
+      );
+
+      if (error) {
+        setAuthError(
+          error.status === 429
+            ? "送信回数の上限に達しました。時間を空けてお試しください"
+            : "メールの送信に失敗しました",
+        );
+        return;
+      }
+
+      setAuthMessage(
+        "登録済みのメールアドレスであれば、再設定メールが届きます。迷惑メールフォルダもご確認ください。",
+      );
+    } catch {
+      setAuthError("通信エラーが発生しました");
+    } finally {
+      setIsResetSending(false);
+    }
+  };
   const signUp = async () => {
     const { data, error } = await supabase.auth.signUp({
       email: email,
@@ -1574,46 +1615,93 @@ export default function Home() {
     return (
       <main className={`calendar-page auth-page ${shipporiMincho.className}`}>
         <div className="auth-container">
-          <h1>Calendar</h1>
+          <h1>{isResetMode ? "Reset Password" : "Calendar"}</h1>
 
           <p>
-            {isSignUp ? "アカウントを作成してください" : "ログインしてください"}
+            {isResetMode
+              ? "登録済みのメールアドレスを入力してください"
+              : isSignUp
+                ? "アカウントを作成してください"
+                : "ログインしてください"}
           </p>
 
           <input
             type="email"
             placeholder="メールアドレス"
+            aria-label="メールアドレス"
+            autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
           />
 
-          <input
-            type="password"
-            placeholder="パスワード"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
-          {authError && <p className="auth-error">{authError}</p>}
+          {!isResetMode && (
+            <input
+              type="password"
+              placeholder="パスワード"
+              aria-label="パスワード"
+              autoComplete={isSignUp ? "new-password" : "current-password"}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+          )}
 
-          {authMessage && <p className="auth-message">{authMessage}</p>}
+          {authError && (
+            <p className="auth-error" role="alert">
+              {authError}
+            </p>
+          )}
 
-          {isSignUp ? (
+          {authMessage && (
+            <p className="auth-message" role="status">
+              {authMessage}
+            </p>
+          )}
+
+          {isResetMode ? (
+            <button onClick={sendPasswordReset} disabled={isResetSending}>
+              {isResetSending ? "SENDING..." : "SEND EMAIL"}
+            </button>
+          ) : isSignUp ? (
             <button onClick={signUp}>SIGN UP</button>
           ) : (
             <button onClick={signIn}>LOGIN</button>
           )}
 
+          {!isSignUp && !isResetMode && (
+            <button
+              className="auth-switch"
+              onClick={() => {
+                setIsResetMode(true);
+                setPassword("");
+                setAuthError("");
+                setAuthMessage("");
+              }}
+            >
+              パスワードをお忘れの方はこちら
+            </button>
+          )}
+
           <button
             className="auth-switch"
+            disabled={isResetSending}
             onClick={() => {
-              setIsSignUp(!isSignUp);
+              if (isResetMode) {
+                setIsResetMode(false);
+                setIsSignUp(false);
+              } else {
+                setIsSignUp(!isSignUp);
+              }
+
+              setPassword("");
               setAuthError("");
               setAuthMessage("");
             }}
           >
-            {isSignUp
-              ? "すでにアカウントをお持ちの方 → LOGIN"
-              : "アカウントをお持ちでない方 → CREATE ACCOUNT"}
+            {isResetMode
+              ? "ログイン画面に戻る"
+              : isSignUp
+                ? "すでにアカウントをお持ちの方 → LOGIN"
+                : "アカウントをお持ちでない方 → CREATE ACCOUNT"}
           </button>
         </div>
       </main>

@@ -3964,3 +3964,43 @@ textarea.ai-preview-input {
 .auth-page .auth-container input {
   font-size: 16px;
 }
+/* パスワード再設定 */
+
+.auth-page .auth-container .auth-error {
+  color: #ff6b6b;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.auth-page .auth-container .auth-message {
+  color: #80c99a;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.auth-container button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.auth-page .auth-container h1 {
+  overflow-wrap: anywhere;
+}
+
+.auth-return-link {
+  display: block;
+  padding: 14px;
+  text-align: center;
+  text-decoration: none;
+
+  background: #f5f5f5;
+  color: #080808;
+  border-radius: 10px;
+
+  font-size: 13px;
+  letter-spacing: 0.08em;
+}
+
+.auth-return-link:hover {
+  opacity: 0.8;
+}
