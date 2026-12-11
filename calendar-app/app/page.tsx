@@ -136,6 +136,7 @@ export default function Home() {
   const [goal, setGoal] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [isDeadlineOpen, setIsDeadlineOpen] = useState(false);
   const [deadlineNoiseLines, setDeadlineNoiseLines] = useState<
     {
@@ -1378,6 +1379,19 @@ export default function Home() {
     }
   };
   const signUp = async () => {
+    setAuthError("");
+    setAuthMessage("");
+
+    if (!password || !confirmPassword) {
+      setAuthError("パスワードを入力してください");
+      return;
+    }
+
+    if (password !== confirmPassword) {
+      setAuthError("パスワードが一致していません");
+      return;
+    }
+
     const { data, error } = await supabase.auth.signUp({
       email: email,
       password: password,
@@ -1394,10 +1408,13 @@ export default function Home() {
       return;
     }
     setAuthError("");
-    setAuthMessage("確認メールを送信しましたメールを確認してください");
+    setAuthMessage(
+      "確認メールを送信しました。届かない場合は、迷惑メールフォルダもご確認ください。",
+    );
 
     console.log("新規登録成功:", data);
   };
+
   const signIn = async () => {
     if (showLoginIntro) return;
 
@@ -1644,7 +1661,16 @@ export default function Home() {
               onChange={(e) => setPassword(e.target.value)}
             />
           )}
-
+          {isSignUp && !isResetMode && (
+            <input
+              type="password"
+              placeholder="パスワード（確認）"
+              aria-label="パスワード（確認）"
+              autoComplete="new-password"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+            />
+          )}
           {authError && (
             <p className="auth-error" role="alert">
               {authError}
@@ -1673,6 +1699,7 @@ export default function Home() {
               onClick={() => {
                 setIsResetMode(true);
                 setPassword("");
+                setConfirmPassword("");
                 setAuthError("");
                 setAuthMessage("");
               }}
@@ -1693,6 +1720,7 @@ export default function Home() {
               }
 
               setPassword("");
+              setConfirmPassword("");
               setAuthError("");
               setAuthMessage("");
             }}
