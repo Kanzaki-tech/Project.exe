@@ -1340,6 +1340,9 @@ export default function Home() {
     const { data, error } = await supabase.auth.signUp({
       email: email,
       password: password,
+      options: {
+        emailRedirectTo: window.location.origin + "/",
+      },
     });
 
     if (error) {
