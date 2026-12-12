@@ -1,27 +1,28 @@
-import { shipporiMincho } from "../fonts";
 import { developmentLogs } from "../data/developmentLogs";
+import SectionHeading from "./SectionHeading";
 
 export default function DevelopmentLog() {
   return (
-    <section id="development-log" className={shipporiMincho.className}>
-      <div>
-        <p>04 — DEVELOPMENT LOG</p>
+    <section id="development-log" className="section section-alt">
+      <div className="site-container history-layout">
+        <SectionHeading
+          number="04"
+          title="Development Log"
+          subtitle="学習と開発の記録"
+        />
 
-        <h2 className="reveal">
-          ALWAYS
-          <br />
-          <span>LEARNING.</span>
-        </h2>
-      </div>
+        <ol className="timeline">
+          {developmentLogs.map((log) => (
+            <li key={log.date} className="reveal">
+              <time>{log.date}</time>
 
-      <div>
-        {developmentLogs.map((log) => (
-          <article key={log.date} className={log.animation}>
-            <span>{log.date}</span>
-            <h3>{log.title}</h3>
-            <p>{log.description}</p>
-          </article>
-        ))}
+              <div>
+                <h3>{log.title}</h3>
+                <p>{log.description}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   );

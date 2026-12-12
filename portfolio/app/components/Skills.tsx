@@ -1,27 +1,26 @@
-import { shipporiMincho } from "../fonts";
 import { skills } from "../data/skills";
+import SectionHeading from "./SectionHeading";
+import Tags from "./Tags";
 
 export default function Skills() {
   return (
-    <section id="skills">
-      <div>
-        <p>02 — SKILLS</p>
+    <section id="skills" className="section section-alt">
+      <div className="site-container">
+        <SectionHeading
+          number="02"
+          title="Skills"
+          subtitle="使用技術・開発環境"
+        />
 
-        <h2 className={`reveal ${shipporiMincho.className}`}>
-          技術
-          <br />
-          スタック
-        </h2>
-      </div>
-
-      <div className={shipporiMincho.className}>
-        {skills.map((skill) => (
-          <div key={skill.id}>
-            <span>{skill.id}</span>
-            <h3>{skill.category}</h3>
-            <p>{skill.technologies.join(" / ")}</p>
-          </div>
-        ))}
+        <div className="skills-grid">
+          {skills.map((skill) => (
+            <article key={skill.id} className="skill-card reveal">
+              <span className="eyebrow">{skill.id}</span>
+              <h3>{skill.category}</h3>
+              <Tags items={skill.technologies} />
+            </article>
+          ))}
+        </div>
       </div>
     </section>
   );

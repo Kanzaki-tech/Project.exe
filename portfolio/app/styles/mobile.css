@@ -1,88 +1,110 @@
-/* ==================== MOBILE ==================== */
-
 @media (max-width: 768px) {
-  /* Header */
-
-  header {
-    height: 65px;
-    padding: 0 20px;
+  :root {
+    --header-height: 66px;
   }
 
-  nav {
-    display: none;
+  .site-container,
+  .header-inner {
+    width: calc(100% - 40px);
   }
 
-  /* Section */
-
-  section {
-    padding: 120px 25px;
-  }
-
-  section:first-of-type {
-    padding-top: 150px;
-  }
-
-  /* Typography */
-
-  h1 {
-    font-size: 18vw;
-  }
-
-  h2 {
-    font-size: 17vw;
-  }
-
-  /* Layout */
-
-  #about,
-  #skills,
-  #projects,
-  section:nth-of-type(4) {
-    grid-template-columns: 1fr;
-
-    gap: 60px;
-  }
-
-  /* Skills */
-
-  #skills > div:last-child {
-    grid-template-columns: 1fr;
-  }
-
-  #skills > div:last-child > div:nth-child(odd) {
-    border-right: none;
-  }
-
-  /* About */
-
-  #about > div:last-child p {
-    font-size: 16px;
-  }
-
-  /* Projects */
-
-  #projects article h3 {
-    font-size: 28px;
-    line-height: 1.3;
-  }
-
-  #projects article p {
-    font-size: 14px;
-    line-height: 1.8;
-  }
-
-  #projects article span {
+  .menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 10px 16px;
+    border: 1px solid var(--border);
     font-size: 12px;
   }
 
-  /* Footer */
+  .site-header nav {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    padding: 20px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 
-  footer {
+  .site-header nav.is-open {
+    display: grid;
+  }
+
+  .hero {
+    min-height: auto;
+    padding-top: 52px;
+  }
+
+  .hero-inner,
+  .about-grid,
+  .skills-grid,
+  .values-grid,
+  .works-grid,
+  .history-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .hero h1 {
+    font-size: clamp(27px, 7.2vw, 52px);
+  }
+
+  .hero-visual {
+    width: min(70%, 270px);
+    justify-self: start;
+  }
+
+  .hero-footer {
+    margin-top: 34px;
+  }
+
+  .hero-footer > span {
+    display: none;
+  }
+
+  .work-card.featured {
+    grid-column: auto;
+  }
+
+  .contact-inner {
     flex-direction: column;
     align-items: flex-start;
+  }
 
-    gap: 10px;
+  .footer-inner {
+    flex-wrap: wrap;
+  }
 
-    padding: 30px 25px;
+  .project-modal-overlay,
+  .contact-modal-overlay {
+    padding: 12px;
+  }
+
+  .project-modal,
+  .contact-modal {
+    max-height: calc(100dvh - 24px);
+    overflow-y: auto;
+    padding: 56px 22px 30px;
+  }
+
+  .project-modal h2 {
+    font-size: clamp(28px, 8vw, 48px);
+    overflow-wrap: anywhere;
+  }
+
+  .project-modal-links {
+    flex-wrap: wrap;
+  }
+
+  .image-preview-overlay {
+    padding: 12px;
+  }
+
+  .image-preview-content img {
+    max-width: 100%;
+    max-height: calc(100dvh - 24px);
+    object-fit: contain;
   }
 }

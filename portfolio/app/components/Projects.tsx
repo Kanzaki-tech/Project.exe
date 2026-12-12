@@ -1,25 +1,29 @@
 "use client";
 
-import { Fragment, useState } from "react";
-
+import Image from "next/image";
+import { useState } from "react";
 import { shipporiMincho } from "../fonts";
 import { projects } from "../data/projects";
 import type { ProjectId } from "../types/project";
 
+import SectionHeading from "./SectionHeading";
 import ProjectModal from "./ProjectModal";
+import Tags from "./Tags";
 
 export default function Projects() {
-  const [selectedProjectId, setSelectedProjectId] = useState<ProjectId | null>(
-    null,
-  );
+  const [selectedProjectId, setSelectedProjectId] =
+    useState<ProjectId | null>(null);
 
-  const [isProjectModalClosing, setIsProjectModalClosing] = useState(false);
+  const [isProjectModalClosing, setIsProjectModalClosing] =
+    useState(false);
 
   const selectedProject = projects.find(
     (project) => project.id === selectedProjectId,
   );
 
   const closeProjectModal = () => {
+    if (isProjectModalClosing) return;
+
     setIsProjectModalClosing(true);
 
     setTimeout(() => {
@@ -29,7 +33,80 @@ export default function Projects() {
   };
 
   return (
-    <section id="projects">
+    <section id="projects" className="section">
+      <div className="site-container">
+        <SectionHeading
+          number="03"
+          title="Selected Works"
+          subtitle="個人開発・チーム開発の制作実績"
+        />
+
+        <div className="works-grid">
+          {projects.map((project, index) => (
+            <article
+              key={project.id}
+              className={`work-card reveal ${
+                project.id === "calendar" ? "featured" : ""
+              }`}
+            >
+              <button
+                type="button"
+                className="work-image"
+                onClick={() => setSelectedProjectId(project.id)}
+                aria-label={`${project.title}の詳細を見る`}
+              >
+                <Image
+                  src={project.image.src}
+                  alt={project.image.alt}
+                  width={project.image.width}
+                  height={project.image.height}
+                />
+
+                <span className="image-number">
+                  WORK / 0{index + 1}
+                </span>
+              </button>
+
+              <div className="work-body">
+                <p className="eyebrow">{project.date}</p>
+
+                <h3 className={shipporiMincho.className}>
+                  {project.title}
+                </h3>
+
+                <p className="work-description">
+                  {project.summary}
+                </p>
+
+                <Tags items={project.technologies ?? []} />
+
+                <div className="work-actions">
+                  <button
+                    type="button"
+                    className="text-link"
+                    onClick={() => setSelectedProjectId(project.id)}
+                  >
+                    詳しく見る ↗
+                  </button>
+
+                  {project.links?.map((link) => (
+                    <a
+                      key={link.href}
+                      className="text-link"
+                      href={link.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {link.label} ↗
+                    </a>
+                  ))}
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+
       {selectedProject && (
         <ProjectModal
           key={selectedProject.id}
@@ -38,46 +115,6 @@ export default function Projects() {
           onClose={closeProjectModal}
         />
       )}
-
-      <div>
-        <p>03 — SELECTED WORKS</p>
-
-        <h2 className={`reveal ${shipporiMincho.className}`}>
-          MY
-          <br />
-          PROJECTS
-        </h2>
-      </div>
-
-      <div className={shipporiMincho.className}>
-        {projects.map((project) => (
-          <article key={project.id} className={project.animation}>
-            <span>{project.date}</span>
-
-            <h3>{project.title}</h3>
-
-            <p>
-              {project.summary.split("\n").map((line, index) => (
-                <Fragment key={index}>
-                  {index > 0 && <br />}
-                  {line}
-                </Fragment>
-              ))}
-            </p>
-
-            {project.summaryTechnologies && (
-              <p>{project.summaryTechnologies.join(" / ")}</p>
-            )}
-
-            <button
-              type="button"
-              onClick={() => setSelectedProjectId(project.id)}
-            >
-              VIEW PROJECT →
-            </button>
-          </article>
-        ))}
-      </div>
     </section>
   );
 }

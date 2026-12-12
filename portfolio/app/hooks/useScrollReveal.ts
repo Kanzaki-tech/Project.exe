@@ -2,44 +2,27 @@
 
 import { useEffect } from "react";
 
-const REVEAL_SELECTORS = [
-  ".reveal",
-  ".reveal-left",
-  ".reveal-right",
-  ".reveal-from-top",
-  ".reveal-from-bottom",
-].join(", ");
-
 export function useScrollReveal() {
   useEffect(() => {
-    const elements =
-      document.querySelectorAll<HTMLElement>(REVEAL_SELECTORS);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+
+    const elements = document.querySelectorAll(".reveal");
 
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          const element = entry.target as HTMLElement;
+          if (!entry.isIntersecting) return;
 
-          if (entry.isIntersecting) {
-            element.classList.remove("active");
-
-            // 再描画を発生させ、アニメーションを再実行する
-            void element.offsetWidth;
-
-            element.classList.add("active");
-          } else {
-            element.classList.remove("active");
-          }
+          entry.target.classList.add("active");
+          observer.unobserve(entry.target);
         });
       },
-      {
-        threshold: 0.3,
-      },
+      { threshold: 0.1 },
     );
 
-    elements.forEach((element) => {
-      observer.observe(element);
-    });
+    elements.forEach((element) => observer.observe(element));
 
     return () => observer.disconnect();
   }, []);

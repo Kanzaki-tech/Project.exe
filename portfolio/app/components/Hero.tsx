@@ -1,60 +1,62 @@
-"use client";
-
 import Image from "next/image";
 import { shipporiMincho } from "../fonts";
 
 export default function Hero() {
-  const scrollToSection = (sectionId: string) => {
-    document.getElementById(sectionId)?.scrollIntoView({
-      behavior: "smooth",
-    });
-  };
-
   return (
-    <section className={`reveal ${shipporiMincho.className}`}>
-      <div>
-        <p>WEB APPLICATION DEVELOPER</p>
+    <section id="top" className="hero">
+      <div className="site-container hero-inner">
+        <div className="hero-copy">
+          <p className="eyebrow">
+            WEB APPLICATION DEVELOPER / STUDENT
+          </p>
 
-        <div className="hero-title-row">
-          <h1>
-            一つ一つの
+          <p className="hero-name">神崎 綾人</p>
+
+          <h1 className={shipporiMincho.className}>
+            一つ一つの学びを、
             <br />
-            <span>学びを</span>
-            <br />
-            大切にする。
+            <span>価値に変える。</span>
           </h1>
 
-          <div className="hero-profile">
+          <p className="hero-description">
+            技術を学び、ユーザーの視点で考え、
+            使いやすいWebアプリケーションをカタチにする。
+          </p>
+
+          <p className="hero-stack">
+            React / Next.js / TypeScript / Supabase
+          </p>
+
+          <div className="actions">
+            <a className="button primary" href="#projects">
+              制作実績を見る ↗
+            </a>
+
+            <a className="button secondary" href="#about">
+              自己紹介 ↓
+            </a>
+          </div>
+        </div>
+
+        <div className="hero-visual">
+          <div className="portrait-frame">
             <Image
               src="/profile.jpg"
               alt="プロフィール写真"
               width={600}
               height={600}
-              className="hero-profile-photo"
+              priority
+              className="portrait"
             />
           </div>
-        </div>
 
-        <p>
-          React / Next.js / JavaScript
-          <br />
-          Designing and developing modern web applications.
-        </p>
-
-        <div>
-          <button onClick={() => scrollToSection("projects")}>
-            VIEW PROJECTS →
-          </button>
-
-          <button onClick={() => scrollToSection("development-log")}>
-            DEVELOPMENT LOG →
-          </button>
+          <p className="portrait-caption">PROFILE / 01</p>
         </div>
       </div>
 
-      <div>
-        <p>SCROLL TO EXPLORE</p>
-        <div>↓</div>
+      <div className="site-container hero-footer">
+        <a href="#about">↓ SCROLL TO EXPLORE</a>
+        <span>DESIGN / DEVELOPMENT / LEARNING</span>
       </div>
     </section>
   );

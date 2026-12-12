@@ -1,8 +1,10 @@
 export default function Footer() {
   return (
-    <footer>
-      <p>© 2026 MY PORTFOLIO</p>
-      <p>WEB APPLICATION DEVELOPER</p>
+    <footer className="site-footer">
+      <div className="site-container footer-inner">
+        <p>© 2026 AYATO KANZAKI</p>
+        <a href="#top">BACK TO TOP ↑</a>
+      </div>
     </footer>
   );
 }

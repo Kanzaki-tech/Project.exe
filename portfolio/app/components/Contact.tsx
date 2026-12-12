@@ -4,41 +4,48 @@ import { useState } from "react";
 import { shipporiMincho } from "../fonts";
 
 export default function Contact() {
-  const [isContactModalOpen, setIsContactModalOpen] = useState(false);
+  const [isContactModalOpen, setIsContactModalOpen] =
+    useState(false);
 
   return (
-    <section id="contact" className={shipporiMincho.className}>
-      <p>06 — CONTACT</p>
+    <section id="contact" className="section contact-section">
+      <div className="site-container contact-inner">
+        <div>
+          <p className="eyebrow">06 — CONTACT</p>
 
-      <h2 className="reveal">
-        LET&apos;S
-        <br />
-        BUILD
-        <br />
-        SOMETHING.
-      </h2>
+          <h2 className={shipporiMincho.className}>
+            Let&apos;s build
+            <br />
+            something<span>.</span>
+          </h2>
 
-      <button type="button" onClick={() => setIsContactModalOpen(true)}>
-        CONTACT ME →
-      </button>
+          <p>最後までご覧いただきありがとうございます。</p>
+        </div>
+
+        <button
+          type="button"
+          className="button primary"
+          onClick={() => setIsContactModalOpen(true)}
+        >
+          CONTACT ME ↗
+        </button>
+      </div>
 
       {isContactModalOpen && (
         <div className="contact-modal-overlay">
-          <div className={`contact-modal ${shipporiMincho.className}`}>
+          <div className="contact-modal">
             <button
               type="button"
               className="contact-modal-close"
-              onClick={() => setIsContactModalOpen(false)}
               aria-label="閉じる"
+              onClick={() => setIsContactModalOpen(false)}
             >
               ×
             </button>
 
             <span>06 — CONTACT</span>
-
             <h2>GET IN TOUCH.</h2>
-
-            <p>GitHubやSNSからお気軽にご連絡ください。</p>
+            <p>GitHubはこちらからご覧いただけます。</p>
 
             <div className="contact-links">
               <a

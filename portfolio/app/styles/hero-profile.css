@@ -1,113 +1,48 @@
-/* ==================== HERO CIRCLE ICON ==================== */
-
-.hero-title-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
+.hero-visual {
   width: 100%;
+  max-width: 360px;
+  justify-self: end;
 }
 
-.hero-title-row h1 {
-  flex: 1;
-  min-width: 0;
+.portrait-frame {
+  position: relative;
+  padding: 10px;
+  border: 1px solid var(--border);
 }
 
-.hero-circle-icon {
-  flex-shrink: 0;
-  width: clamp(60px, 11vw, 140px);
+.portrait-frame::before,
+.portrait-frame::after {
+  content: "";
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  pointer-events: none;
+}
+
+.portrait-frame::before {
+  top: -1px;
+  left: -1px;
+  border-top: 2px solid var(--accent);
+  border-left: 2px solid var(--accent);
+}
+
+.portrait-frame::after {
+  bottom: -1px;
+  right: -1px;
+  border-bottom: 2px solid var(--accent);
+  border-right: 2px solid var(--accent);
+}
+
+.portrait {
+  width: 100%;
+  height: auto;
   aspect-ratio: 1;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  border: 1px solid var(--foreground);
-  border-radius: 50%;
-
-  font-size: clamp(28px, 4vw, 55px);
-  color: var(--foreground);
-
-  transition: transform 0.4s ease;
-}
-
-.hero-circle-icon:hover {
-  transform: rotate(45deg);
-}
-
-/* 小さいスマホ向け */
-@media (max-width: 480px) {
-  .hero-title-row {
-    gap: 8px;
-  }
-
-  section:first-of-type .hero-title-row h1 {
-    font-size: clamp(30px, 9vw, 50px);
-  }
-
-  .hero-circle-icon {
-    width: 44px;
-    font-size: 22px;
-  }
-}
-
-/* ==================== HERO PROFILE ==================== */
-
-.hero-title-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  width: 100%;
-}
-
-section:first-of-type .hero-title-row h1 {
-  flex: 1;
-  min-width: 0;
-  font-size: clamp(40px, 7vw, 110px);
-}
-
-.hero-profile {
-  flex-shrink: 0;
-  width: clamp(180px, 28vw, 400px);
-  aspect-ratio: 1;
-
-  border: 2px solid var(--foreground);
-  border-radius: 50%;
-  overflow: hidden;
-}
-
-.hero-profile-photo {
-  display: block;
-  width: 100%;
-  height: 100%;
   object-fit: cover;
-  object-position: center;
-
-  transition: transform 0.5s ease;
 }
 
-.hero-profile:hover .hero-profile-photo {
-  transform: scale(1.08);
-}
-
-/* スマホ対応 */
-@media (max-width: 480px) {
-  .hero-title-row {
-    gap: 10px;
-  }
-
-  section:first-of-type .hero-title-row h1 {
-    font-size: clamp(28px, 7vw, 44px);
-  }
-
-  .hero-profile {
-    flex-shrink: 0;
-    width: clamp(72px, 22vw, 110px);
-    aspect-ratio: 1;
-
-    border: 2px solid var(--foreground);
-    border-radius: 50%;
-    overflow: hidden;
-  }
+.portrait-caption {
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 0.12em;
 }
