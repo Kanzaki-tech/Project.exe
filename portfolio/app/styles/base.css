@@ -1,0 +1,48 @@
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* ==================== FIXED BACKGROUND ==================== */
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+
+  background-image: url("/IMG_8099.JPG");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+
+  opacity: 0.2;
+}
+/* ==================== VARIABLES ==================== */
+
+:root {
+  --background: #080808;
+  --foreground: #f5f5f5;
+  --accent: #ffffff;
+  --muted: #888888;
+  --border: #292929;
+}
+
+/* ==================== RESET ==================== */
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}

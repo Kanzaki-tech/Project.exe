@@ -1,0 +1,59 @@
+/* ==================== VALUES ==================== */
+
+#values {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 60px;
+  text-align: center;
+}
+
+#values > div {
+  width: 100%;
+  max-width: 900px;
+}
+
+#values .values-list article {
+  padding: 40px 20px;
+  border-top: 1px solid var(--border);
+}
+
+#values article span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+#values article h3 {
+  margin: 15px 0;
+  font-size: 36px;
+}
+
+#values article h4 {
+  margin: 15px 0;
+  font-size: 20px;
+}
+
+#values article p {
+  max-width: 600px;
+  margin: 0 auto;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 2;
+}
+
+/* VALUES：スマホ対応 */
+
+@media (max-width: 768px) {
+  #values article h3 {
+    font-size: 28px;
+  }
+
+  #values article h4 {
+    font-size: 18px;
+  }
+
+  #values article p {
+    font-size: 14px;
+  }
+}

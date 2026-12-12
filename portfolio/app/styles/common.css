@@ -1,0 +1,17 @@
+/* ==================== COMMON ==================== */
+
+section {
+  min-height: 100vh;
+
+  padding: 140px 8vw;
+
+  border-bottom: 1px solid var(--border);
+}
+
+section > div > p:first-child {
+  color: var(--muted);
+
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+}
