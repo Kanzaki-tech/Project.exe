@@ -154,18 +154,21 @@ export default function Home() {
 
         <div className={shipporiMincho.className}>
           <p className="reveal">
-            私はWebアプリケーション開発を中心に学んでいる エンジニアです。
+            ECCコンピュータ専門学校のIT開発エキスパートコースに在籍し、
+            Webアプリケーション開発を中心に学んでいます。
           </p>
 
           <p className="reveal">
-            フロントエンドからバックエンドまで幅広い技術に触れ、
-            ユーザーにとって使いやすく、実際に価値を提供できる
-            アプリケーションの開発を目指します。
+            React・Next.jsを中心とした個人開発に取り組み、
+            AIを活用したカレンダーアプリなどを制作してきました。
+            また、ハッカソンではオーディエンス賞や最優秀賞を受賞しました。
           </p>
 
           <p className="reveal">
-            現在はReact / Next.js / JavaScriptを中心に、
-            モダンなWeb開発について学習しています。
+            開発においては、利用者が何を求めているのかを考え、
+            直感的な操作性や操作負担の軽減を大切にしています。
+            将来はフロントエンドからバックエンドまで幅広く携わり、
+            ユーザーに価値を届けられるエンジニアを目指しています。
           </p>
         </div>
       </section>
@@ -225,12 +228,13 @@ export default function Home() {
                 ×
               </button>
 
-              <span>PROJECT 01</span>
+              <span>PROJECT 01 — RELEASED 2026.12</span>
 
               <h2>CALENDAR APP</h2>
 
               <p>
-                日付ごとに予定やメモを保存できる カレンダーアプリケーション。
+                予定の作成・編集・管理を直感的に行えるカレンダーアプリ。
+                AIによる自然言語からの予定入力やリマインダー機能を実装しました。
               </p>
               <div
                 className="project-modal-image"
@@ -243,39 +247,40 @@ export default function Home() {
                   height={1024}
                 />
               </div>
+
               <div className="project-modal-tech">
                 <span>React</span>
                 <span>Next.js</span>
                 <span>TypeScript</span>
-                <span>localStorage</span>
+                <span>Supabase</span>
+                <span>Gemini API</span>
               </div>
 
               <h3>FEATURES</h3>
 
               <ul>
-                <li>月ごとのカレンダー表示</li>
-                <li>予定・メモの保存</li>
-                <li>モーダルからの予定入力</li>
-                <li>localStorageによるデータ保持</li>
+                <li>月表示と予定の作成・編集</li>
+                <li>Supabaseによるユーザー認証・予定データ管理</li>
+                <li>自然言語から予定を作成するAIモード</li>
+                <li>リマインダー・通知機能</li>
               </ul>
 
               <div className="project-modal-links">
                 <a
-                  href="https://github.com/yuki25642349-arch/Project.exe/tree/main/calendar-app"
+                  href="https://github.com/Kanzaki-tech/Project.exe/tree/main/calendar-app"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
                   GITHUB →
                 </a>
-                {/*
+
                 <a
-                  href="ここに公開したサイトのURL"
+                  href="https://vela-nova.vercel.app/"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
                   LIVE DEMO →
                 </a>
-                */}
               </div>
             </div>
             {isImageOpen && (
@@ -407,13 +412,16 @@ export default function Home() {
 
         <div className={shipporiMincho.className}>
           <article className="reveal-left">
-            <span>01</span>
+            <span>2026.12 — RELEASED</span>
 
             <h3>CALENDAR APP</h3>
 
-            <p>日付ごとに予定やメモを保存できる カレンダーアプリケーション。</p>
+            <p>
+              AIによる予定入力とリマインダー機能を備えた、
+              クラウド対応のカレンダーアプリケーション。
+            </p>
 
-            <p>React / Next.js / TypeScript / localStorage</p>
+            <p>React / Next.js / TypeScript / Supabase</p>
 
             <button onClick={() => setSelectedProject("calendar")}>
               VIEW PROJECT →
@@ -504,10 +512,55 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ==================== CONTACT ==================== */}
+      {/* ==================== VALUES ==================== */}
+
+      <section id="values" className={shipporiMincho.className}>
+        <div>
+          <p>05 — VALUES</p>
+
+          <h2 className="reveal">
+            MY
+            <br />
+            <span>VALUES.</span>
+          </h2>
+        </div>
+
+        <div className="values-list">
+          <article className="reveal">
+            <span>01</span>
+            <h3>USER FIRST</h3>
+            <h4>ユーザー視点を大切にする</h4>
+            <p>
+              利用者が何を求めているのかを考え、
+              直感的な操作性や操作負担の軽減を意識した 開発を大切にしています。
+            </p>
+          </article>
+
+          <article className="reveal">
+            <span>02</span>
+            <h3>KEEP LEARNING</h3>
+            <h4>学び続ける姿勢</h4>
+            <p>
+              新しい技術や考え方に積極的に触れ、 学んだことを実践しながら、
+              自分自身の成長につなげています。
+            </p>
+          </article>
+
+          <article className="reveal">
+            <span>03</span>
+            <h3>TEAMWORK</h3>
+            <h4>チームで価値を生み出す</h4>
+            <p>
+              一人ひとりの意見や強みを尊重し、
+              チーム全体で目標を共有することで、
+              より良いものづくりを目指します。
+            </p>
+          </article>
+        </div>
+      </section>
 
       <section id="contact" className={shipporiMincho.className}>
-        <p>05 — CONTACT</p>
+        <p>06 — CONTACT</p>
 
         <h2 className="reveal">
           LET&apos;S
@@ -533,7 +586,7 @@ export default function Home() {
                 ×
               </button>
 
-              <span>05 — CONTACT</span>
+              <span>06 — CONTACT</span>
               <h2>GET IN TOUCH.</h2>
 
               <p>GitHubやSNSからお気軽にご連絡ください。</p>
