@@ -6,11 +6,9 @@ export default function Hero() {
     <section id="top" className="hero">
       <div className="site-container hero-inner">
         <div className="hero-copy">
-          <p className="eyebrow">
-            WEB APPLICATION DEVELOPER / STUDENT
-          </p>
+          <p className="eyebrow">WEB APPLICATION DEVELOPER / STUDENT</p>
 
-          <p className="hero-name">神崎 綾人</p>
+          <p className="hero-name">神崎 絢人</p>
 
           <h1 className={shipporiMincho.className}>
             一つ一つの学びを、
@@ -23,9 +21,7 @@ export default function Hero() {
             使いやすいWebアプリケーションをカタチにする。
           </p>
 
-          <p className="hero-stack">
-            React / Next.js / TypeScript / Supabase
-          </p>
+          <p className="hero-stack">React / Next.js / TypeScript / Supabase</p>
 
           <div className="actions">
             <a className="button primary" href="#projects">

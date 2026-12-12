@@ -12,23 +12,15 @@ export default function About() {
   return (
     <section id="about" className="section">
       <div className="site-container">
-        <SectionHeading
-          number="01"
-          title="About"
-          subtitle="自己紹介"
-        />
+        <SectionHeading number="01" title="About" subtitle="自己紹介" />
 
         <div className="about-grid">
           <div className="profile-card reveal">
             <p className="eyebrow">PERSONAL PROFILE</p>
 
-            <h3 className={shipporiMincho.className}>
-              神崎 綾人
-            </h3>
+            <h3 className={shipporiMincho.className}>神崎 絢人</h3>
 
-            <p className="profile-role">
-              Web Application Developer / Student
-            </p>
+            <p className="profile-role">Web Application Developer / Student</p>
 
             <dl className="profile-list">
               {profile.map((item) => (

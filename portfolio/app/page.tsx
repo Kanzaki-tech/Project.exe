@@ -1,5 +1,6 @@
 "use client";
 
+import Maintenance from "./components/Maintenance";
 import Header from "./components/Header";
 import Hero from "./components/Hero";
 import About from "./components/About";
@@ -12,20 +13,30 @@ import Footer from "./components/Footer";
 
 import { useScrollReveal } from "./hooks/useScrollReveal";
 
+const IS_MAINTENANCE = true;
+
 export default function Home() {
   useScrollReveal();
 
+  if (IS_MAINTENANCE) {
+    return <Maintenance />;
+  }
+
   return (
-    <main>
+    <>
       <Header />
-      <Hero />
-      <About />
-      <Skills />
-      <Projects />
-      <DevelopmentLog />
-      <Values />
-      <Contact />
+
+      <main>
+        <Hero />
+        <About />
+        <Skills />
+        <Projects />
+        <DevelopmentLog />
+        <Values />
+        <Contact />
+      </main>
+
       <Footer />
-    </main>
+    </>
   );
 }

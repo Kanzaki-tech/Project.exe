@@ -9,7 +9,7 @@
 }
 
 .section-alt {
-  background: var(--surface-alt);
+  background: rgba(16, 17, 19, 0.3);
 }
 
 .section-heading {
@@ -59,7 +59,9 @@
   border: 1px solid var(--border);
   font-size: 13px;
   font-weight: 700;
-  transition: background 0.25s, color 0.25s;
+  transition:
+    background 0.25s,
+    color 0.25s;
 }
 
 .button.primary {

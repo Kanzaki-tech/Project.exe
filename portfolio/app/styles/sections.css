@@ -246,7 +246,7 @@
 /* CONTACT */
 
 .contact-section {
-  background: var(--surface-alt);
+  background: rgba(16, 17, 19, 0.3);
 }
 
 .contact-inner {
