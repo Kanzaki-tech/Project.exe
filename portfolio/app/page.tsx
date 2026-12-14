@@ -72,6 +72,7 @@ export default function Home() {
           <a href="#about">ABOUT</a>
           <a href="#skills">SKILLS</a>
           <a href="#projects">PROJECTS</a>
+          <a href="#values">VALUES</a>
           <a href="#contact">CONTACT</a>
         </nav>
       </header>
@@ -176,18 +177,14 @@ export default function Home() {
         <div>
           <p>02 — SKILLS</p>
 
-          <h2 className={`reveal ${shipporiMincho.className}`}>
-            技術
-            <br />
-            スタック
-          </h2>
+          <h2 className={`reveal ${shipporiMincho.className}`}>Tech Stack</h2>
         </div>
 
         <div className={shipporiMincho.className}>
           <div>
             <span>01</span>
             <h3>FRONTEND</h3>
-            <p>HTML / CSS / JavaScript / React / Next.js</p>
+            <p>HTML / CSS / JavaScript / TypeScript / React / Next.js</p>
           </div>
 
           <div>
@@ -199,7 +196,7 @@ export default function Home() {
           <div>
             <span>03</span>
             <h3>DATABASE</h3>
-            <p>MySQL / PostgreSQL</p>
+            <p>MySQL / PostgreSQL / Supabase</p>
           </div>
 
           <div>
@@ -504,10 +501,53 @@ export default function Home() {
         </div>
       </section>
 
+      {/* ==================== VALUES ==================== */}
+
+      <section id="values" className={shipporiMincho.className}>
+        <div className="values-heading">
+          <p>05 — VALUES</p>
+          <h2 className="reveal">VALUES.</h2>
+        </div>
+
+        <div className="values-list">
+          <article className="reveal">
+            <span>01 — USER FIRST</span>
+            <h3>ユーザー視点</h3>
+            <p>
+              直感的な操作性と負担の軽減を意識し、
+              利用者が求める体験を形にする。
+            </p>
+          </article>
+
+          <article className="reveal">
+            <span>02 — KEEP LEARNING</span>
+            <h3>継続的・主体的な学習</h3>
+            <p>
+              新しい技術を主体的に学ぶことはもちろんだが、その高い学習意欲を実際の開発や改善につなげる。
+            </p>
+          </article>
+
+          <article className="reveal">
+            <span>03 — COLLABORATION</span>
+            <h3>チームでの価値創造</h3>
+            <p>異なる意見を尊重し、 目的やニーズに沿った結論をチームで導く。</p>
+          </article>
+
+          <article className="reveal">
+            <span>04 — CHALLENGE</span>
+            <h3>挑戦する姿勢</h3>
+            <p>
+              未経験の技術や難しい課題にも積極的に挑戦し、
+              試行錯誤を通して新しい可能性を広げる。
+            </p>
+          </article>
+        </div>
+      </section>
+
       {/* ==================== CONTACT ==================== */}
 
       <section id="contact" className={shipporiMincho.className}>
-        <p>05 — CONTACT</p>
+        <p>06 — CONTACT</p>
 
         <h2 className="reveal">
           LET&apos;S
@@ -533,7 +573,7 @@ export default function Home() {
                 ×
               </button>
 
-              <span>05 — CONTACT</span>
+              <span>06 — CONTACT</span>
               <h2>GET IN TOUCH.</h2>
 
               <p>GitHubやSNSからお気軽にご連絡ください。</p>
