@@ -1409,3 +1409,40 @@ main {
     overflow-wrap: anywhere;
   }
 }
+/* ==================== MOBILE FONT SIZE ==================== */
+
+@media (max-width: 768px) {
+  /* 各セクションの大見出し */
+  #about h2,
+  #skills h2,
+  #projects h2,
+  #development-log h2,
+  #values h2 {
+    font-size: clamp(32px, 10vw, 50px);
+  }
+
+  /* PROJECTSの作品名 */
+  #projects article h3 {
+    font-size: clamp(26px, 9vw, 38px);
+  }
+
+  /* 技術・学習履歴・VALUESの項目名 */
+  #skills h3,
+  #development-log h3,
+  .values-list article h3 {
+    font-size: clamp(24px, 6vw, 28px);
+  }
+
+  /* 各項目の説明文 */
+  #projects article p,
+  #development-log article p,
+  .values-list article p {
+    font-size: 20px;
+    line-height: 1.8;
+  }
+
+  /* CONTACTの大見出し */
+  #contact > h2 {
+    font-size: clamp(30px, 8vw, 48px);
+  }
+}
