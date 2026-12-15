@@ -1387,3 +1387,25 @@ main {
     touch-action: pan-y pinch-zoom;
   }
 }
+/* ==================== MOBILE ALIGNMENT FIX ==================== */
+
+@media (max-width: 768px) {
+  #about > div,
+  #skills > div,
+  #projects > div:not(.project-modal-overlay),
+  #development-log > div,
+  #values > div {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  #about h2,
+  #skills h2,
+  #projects h2,
+  #development-log h2,
+  #values h2 {
+    max-width: 100%;
+    font-size: clamp(36px, 12vw, 58px);
+    overflow-wrap: anywhere;
+  }
+}
