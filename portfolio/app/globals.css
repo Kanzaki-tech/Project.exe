@@ -1283,7 +1283,7 @@ section:first-of-type .hero-title-row h1 {
 
   .hero-profile {
     flex-shrink: 0;
-    width: clamp(180px, 28vw, 400px);
+    width: clamp(90px, 28vw, 140px);
     aspect-ratio: 1;
 
     border: 2px solid var(--foreground);
@@ -1364,4 +1364,26 @@ section:first-of-type .hero-title-row h1 {
   color: var(--muted);
   font-size: 25px;
   line-height: 2;
+}
+/* ==================== HORIZONTAL OVERFLOW FIX ==================== */
+
+html,
+body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+  overscroll-behavior-x: none;
+}
+
+main {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+@media (max-width: 768px) {
+  html,
+  body {
+    touch-action: pan-y pinch-zoom;
+  }
 }
