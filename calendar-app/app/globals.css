@@ -4097,3 +4097,33 @@ textarea.ai-preview-input {
     padding: 10px 12px;
   }
 }
+
+/* Draft auto-save */
+.draft-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 255, 255, .1);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .035);
+  color: #9ec5ab;
+  font-size: 11px;
+}
+.draft-notice button {
+  padding: 4px 0;
+  border: none;
+  background: transparent;
+  color: #999;
+  font: inherit;
+  cursor: pointer;
+  transition: color .2s ease;
+}
+.draft-notice button:hover { color: #ff8080; }
+.draft-error { color: #ff9999; }
+@media (max-width: 600px) {
+  .draft-notice { font-size: 10px; padding: 8px 10px; }
+}

@@ -4,6 +4,7 @@ import { shipporiMincho } from "./fonts";
 import { useEffect, useLayoutEffect, useState, useRef } from "react";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "../lib/supabase";
+import { useLocalDraft, type DraftStatus } from "../lib/useLocalDraft";
 
 type AiSchedule = {
   date: string;
@@ -18,6 +19,27 @@ type Reminder = {
   unit: "days" | "hours" | "minutes";
   value: number;
   time?: string | null;
+};
+
+type RecordDraft = {
+  title: string;
+  memo: string;
+  goal: string;
+  status: string;
+  eventTime: string;
+  endTime: string;
+  reminders: Reminder[];
+  pendingReminder: {
+    unit: string | null;
+    value: number | null;
+    time: string;
+  } | null;
+};
+
+type AiDraft = { input: string; schedules: AiSchedule[] };
+type FeedbackDraft = {
+  category: "bug" | "feature" | "other";
+  message: string;
 };
 
 type EffectMode = "auto" | "spring" | "summer" | "autumn" | "winter" | "none";
@@ -117,6 +139,27 @@ function AiTimeWheel({
           </button>
         ))}
       </div>
+    </div>
+  );
+}
+
+function DraftNotice({ status, onDiscard }: {
+  status: DraftStatus;
+  onDiscard: () => void;
+}) {
+  if (!status) return null;
+  return (
+    <div className="draft-notice">
+      <span role="status" className={status === "error" ? "draft-error" : ""}>
+        {status === "saved"
+          ? "✓ 下書きを自動保存しました"
+          : "下書きを端末に保存できませんでした"}
+      </span>
+      <button type="button" onClick={() => {
+        if (window.confirm("下書きを破棄しますか？")) onDiscard();
+      }}>
+        下書きを破棄
+      </button>
     </div>
   );
 }
@@ -730,7 +773,53 @@ export default function Home() {
     >
   >({});
 
-  // 最初にlocalStorageから読み込む
+  const draftUserId = user?.id;
+  const latestDraftUser = useRef(draftUserId);
+  const recordDraft = useLocalDraft<RecordDraft>(draftUserId, {
+    title, memo, goal, status, eventTime, endTime, reminders,
+    pendingReminder: isReminderPickerOpen
+      ? { unit: reminderUnit, value: reminderValue, time: reminderTime }
+      : null,
+  });
+  const aiDraft = useLocalDraft<AiDraft>(draftUserId, {
+    input: aiInput, schedules: aiSchedules,
+  });
+  const feedbackDraft = useLocalDraft<FeedbackDraft>(draftUserId, {
+    category: feedbackCategory, message: feedbackMessage,
+  });
+
+  const applyRecordDraft = (draft: RecordDraft) => {
+    setTitle(draft.title);
+    setMemo(draft.memo);
+    setGoal(draft.goal);
+    setStatus(draft.status);
+    setEventTime(draft.eventTime);
+    setEndTime(draft.endTime);
+    setReminders(draft.reminders);
+    setExitingReminders([]);
+    setReminderUnit(draft.pendingReminder?.unit ?? null);
+    setReminderValue(draft.pendingReminder?.value ?? null);
+    setReminderTime(draft.pendingReminder?.time ?? "09:00");
+    setIsReminderPickerOpen(draft.pendingReminder !== null);
+  };
+
+  useLayoutEffect(() => {
+    latestDraftUser.current = draftUserId;
+    setSelectedDay(null);
+    setSelectedRecordId(null);
+    setIsModalClosing(false);
+    setIsTimePickerOpen(false);
+    setIsEndTimePickerOpen(false);
+    setIsReminderPickerOpen(false);
+    setIsAiOpen(false);
+    setAiInput("");
+    setAiSchedules([]);
+    setAiPrivacyAccepted(false);
+    setIsFeedbackOpen(false);
+    setFeedbackMessage("");
+    setFeedbackCategory("bug");
+    setRecords({});
+  }, [draftUserId]);
 
   const addReminder = () => {
     if (
@@ -802,7 +891,7 @@ export default function Home() {
         error: userError,
       } = await supabase.auth.getUser();
 
-      if (userError || !user) {
+      if (userError || !user || user.id !== draftUserId) {
         console.error("ユーザーを取得できません:", userError);
         return;
       }
@@ -850,7 +939,7 @@ export default function Home() {
         return;
       }
 
-      if (!data) return;
+      if (!data || latestDraftUser.current !== draftUserId) return;
 
       setRecords((prev) => {
         const dayRecords = prev[dateKey] ?? [];
@@ -868,7 +957,8 @@ export default function Home() {
         };
       });
 
-      closeModal();
+      recordDraft.finish();
+      if (latestDraftUser.current === draftUserId) closeModal();
     } catch (error) {
       console.error("保存エラー:", error);
       alert("予定の保存に失敗しました");
@@ -1030,6 +1120,7 @@ export default function Home() {
         return;
       }
 
+      if (latestDraftUser.current !== draftUserId) return;
       setRecords((prev) => ({
         ...prev,
         [dateKey]: (prev[dateKey] ?? []).filter(
@@ -1037,7 +1128,8 @@ export default function Home() {
         ),
       }));
 
-      closeModal();
+      recordDraft.finish();
+      if (latestDraftUser.current === draftUserId) closeModal();
     } catch (error) {
       console.error("削除エラー:", error);
       alert("予定の削除に失敗しました");
@@ -1047,60 +1139,55 @@ export default function Home() {
   };
 
   const openDay = (
-    day: number,
-    dateKey = getDateKey(day),
-    recordId?: string,
+    day: number, dateKey = getDateKey(day), recordId?: string | null,
   ) => {
     setActiveHoverDay(null);
     const dayRecords = records[dateKey] ?? [];
-
-    const record = recordId
-      ? dayRecords.find((record) => record.id === recordId)
-      : dayRecords[0];
+    const record = recordId === null
+      ? undefined
+      : recordId !== undefined
+        ? dayRecords.find((item) => item.id === recordId)
+        : recordDraft.hasDraft(`record:${dateKey}:new`)
+          ? undefined : dayRecords[0];
 
     if (recordId && !record) return;
 
     setSelectedRecordId(record?.id ?? null);
-
-    if (record) {
-      setTitle(record.title);
-      setMemo(record.memo);
-      setGoal(record.goal);
-      setStatus(record.status);
-
-      setEventTime(record.event_time ?? "");
-      setEndTime(record.end_time ?? "");
-      setReminderUnit(record.reminder_unit);
-      setReminderValue(record.reminder_value);
-      setReminderTime(record.reminder_time ?? "09:00");
-      setReminders(getRecordReminders(record));
-    } else {
-      setTitle("");
-      setMemo("");
-      setGoal("");
-      setStatus("未着手");
-
-      setEventTime("");
-      setEndTime("");
-      setReminderUnit(null);
-      setReminderValue(null);
-      setReminderTime("09:00");
-      setReminders([]);
-    }
-
+    applyRecordDraft(recordDraft.start(
+      `record:${dateKey}:${record?.id ?? "new"}`,
+      {
+        title: record?.title ?? "",
+        memo: record?.memo ?? "",
+        goal: record?.goal ?? "",
+        status: record?.status ?? "未着手",
+        eventTime: record?.event_time ?? "",
+        endTime: record?.end_time ?? "",
+        reminders: record ? getRecordReminders(record) : [],
+        pendingReminder: null,
+      },
+    ));
     setDayNoiseLines(createNoiseLines());
     setSelectedDay(day);
   };
 
   const openAiModal = () => {
+    const draft = aiDraft.start("ai", { input: "", schedules: [] });
+    setAiInput(draft.input);
+    setAiSchedules(draft.schedules);
+    setAiPrivacyAccepted(false);
+    setAiError("");
     setAiNoiseLines(createNoiseLines());
     setIsAiOpen(true);
   };
 
   const openFeedbackModal = () => {
+    const draft = feedbackDraft.start("feedback", {
+      category: "bug", message: "",
+    });
+    setFeedbackCategory(draft.category);
+    setFeedbackMessage(draft.message);
     setFeedbackError("");
     setFeedbackSuccess(false);
-
     setFeedbackNoiseLines(createNoiseLines());
     setIsFeedbackOpen(true);
   };
@@ -1142,6 +1229,8 @@ export default function Home() {
         throw error;
       }
 
+      if (latestDraftUser.current !== draftUserId) return;
+      feedbackDraft.finish();
       setFeedbackSuccess(true);
       setFeedbackMessage("");
     } catch {
@@ -1213,7 +1302,6 @@ export default function Home() {
 
     setIsAiGenerating(true);
     setAiError("");
-    setAiSchedules([]);
 
     try {
       const {
@@ -1221,7 +1309,7 @@ export default function Home() {
         error: sessionError,
       } = await supabase.auth.getSession();
 
-      if (sessionError || !session) {
+      if (sessionError || !session || session.user.id !== draftUserId) {
         setAiError("ログインしてください");
         return;
       }
@@ -1239,6 +1327,7 @@ export default function Home() {
       });
 
       const data = await response.json();
+      if (latestDraftUser.current !== draftUserId) return;
 
       if (!response.ok || !Array.isArray(data.schedules)) {
         setAiError(data.error || "予定の生成に失敗しました");
@@ -1300,7 +1389,7 @@ export default function Home() {
         error: userError,
       } = await supabase.auth.getUser();
 
-      if (userError || !user) {
+      if (userError || !user || user.id !== draftUserId) {
         throw new Error("ユーザーを取得できません");
       }
 
@@ -1327,6 +1416,7 @@ export default function Home() {
       if (error) throw error;
 
       if (!data) throw new Error("保存結果を取得できません");
+      if (latestDraftUser.current !== draftUserId) return;
 
       setRecords((prev) => {
         const next = { ...prev };
@@ -1338,6 +1428,7 @@ export default function Home() {
         return next;
       });
 
+      aiDraft.finish();
       setAiSchedules([]);
       setAiInput("");
       setIsAiOpen(false);
@@ -2297,6 +2388,10 @@ export default function Home() {
             <h2 className="modal-date">
               {year} / {month + 1} / {selectedDay}
             </h2>
+            <DraftNotice status={recordDraft.status} onDiscard={() => {
+              const draft = recordDraft.discard();
+              if (draft) applyRecordDraft(draft);
+            }} />
 
             {selectedDayRecords.length > 0 && (
               <div
@@ -2348,22 +2443,6 @@ export default function Home() {
                             onClick={() => {
                               if (selectedDay === null) return;
 
-                              if (
-                                selectedRecordId === null &&
-                                (title.trim() ||
-                                  memo.trim() ||
-                                  goal.trim() ||
-                                  eventTime ||
-                                  endTime ||
-                                  reminders.length > 0 ||
-                                  status !== "未着手") &&
-                                !window.confirm(
-                                  "新しい予定の入力内容を破棄して編集しますか？",
-                                )
-                              ) {
-                                return;
-                              }
-
                               openDay(
                                 selectedDay,
                                 getDateKey(selectedDay),
@@ -2384,22 +2463,8 @@ export default function Home() {
                 type="button"
                 className="add-record-button"
                 onClick={() => {
-                  setSelectedRecordId(null);
-                  setTitle("");
-                  setMemo("");
-                  setGoal("");
-                  setStatus("未着手");
-                  setEndTime("");
-                  setEventTime("");
-                  setReminderUnit(null);
-                  setReminderValue(null);
-                  setReminderTime("09:00");
-
-                  if (reminders.length > 0) {
-                    setExitingReminders(reminders);
-                  }
-
-                  setReminders([]);
+                  if (selectedDay === null) return;
+                  openDay(selectedDay, getDateKey(selectedDay), null);
                 }}
               >
                 ＋ 新しい予定を追加
@@ -2613,6 +2678,14 @@ export default function Home() {
               やりたいことや期限を自由に入力してください。
             </p>
 
+            <DraftNotice status={aiDraft.status} onDiscard={() => {
+              const draft = aiDraft.discard();
+              if (!draft) return;
+              setAiInput(draft.input);
+              setAiSchedules(draft.schedules);
+              setAiPrivacyAccepted(false);
+              setAiError("");
+            }} />
             <textarea
               value={aiInput}
               onChange={(e) => {
@@ -3095,6 +3168,13 @@ export default function Home() {
               ))}
             </div>
 
+            <DraftNotice status={feedbackDraft.status} onDiscard={() => {
+              const draft = feedbackDraft.discard();
+              if (!draft) return;
+              setFeedbackMessage(draft.message);
+              setFeedbackCategory(draft.category);
+              setFeedbackError("");
+            }} />
             <textarea
               value={feedbackMessage}
               onChange={(e) => setFeedbackMessage(e.target.value)}
