@@ -52,6 +52,40 @@ type EffectSettings = {
   opacity: number;
 };
 
+const DEFAULT_CALENDAR_COLORS = {
+  background: "#080808",
+  cell: "#080808",
+  border: "#222222",
+  text: "#f5f5f5",
+  accent: "#ffffff",
+};
+
+type CalendarColors = typeof DEFAULT_CALENDAR_COLORS;
+
+const CALENDAR_COLOR_FIELDS = [
+  { key: "background", label: "背景" },
+  { key: "cell", label: "日付のマス" },
+  { key: "border", label: "枠線" },
+  { key: "text", label: "文字" },
+  { key: "accent", label: "アクセント" },
+] as const;
+
+function colorLuminance(hex: string) {
+  const rgb = [1, 3, 5].map((i) => {
+    const channel = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return channel <= 0.04045
+      ? channel / 12.92
+      : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  return rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722;
+}
+
+function colorContrast(a: string, b: string) {
+  const x = colorLuminance(a);
+  const y = colorLuminance(b);
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+}
+
 const DEFAULT_EFFECT_SETTINGS: EffectSettings = {
   mode: "auto",
   count: 60,
@@ -210,6 +244,74 @@ export default function Home() {
   const [isEffectSettingsOpen, setIsEffectSettingsOpen] = useState(false);
   const [isEffectSettingsClosing, setIsEffectSettingsClosing] = useState(false);
   const effectDialogRef = useRef<HTMLDialogElement>(null);
+
+  const [calendarColors, setCalendarColors] = useState<CalendarColors>(
+    { ...DEFAULT_CALENDAR_COLORS },
+  );
+
+  const [calendarColorsLoaded, setCalendarColorsLoaded] = useState(false);
+  const [calendarColorSaveError, setCalendarColorSaveError] = useState(false);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("vela-nova-calendar-colors");
+
+      if (saved) {
+        const parsed = JSON.parse(saved) as Partial<CalendarColors> | null;
+        const next = { ...DEFAULT_CALENDAR_COLORS };
+
+        for (const { key } of CALENDAR_COLOR_FIELDS) {
+          const value = parsed?.[key];
+
+          if (typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value)) {
+            next[key] = value.toLowerCase();
+          }
+        }
+
+        setCalendarColors(next);
+      }
+    } catch {
+      console.error("カラー設定の読み込みに失敗しました");
+    } finally {
+      setCalendarColorsLoaded(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!calendarColorsLoaded) return;
+
+    try {
+      localStorage.setItem(
+        "vela-nova-calendar-colors",
+        JSON.stringify(calendarColors),
+      );
+      setCalendarColorSaveError(false);
+    } catch {
+      setCalendarColorSaveError(true);
+    }
+  }, [calendarColors, calendarColorsLoaded]);
+
+  const hasCustomCalendarColors = CALENDAR_COLOR_FIELDS.some(
+    ({ key }) => calendarColors[key] !== DEFAULT_CALENDAR_COLORS[key],
+  );
+
+  const calendarAccentText =
+    colorContrast(calendarColors.accent, "#000000") >=
+    colorContrast(calendarColors.accent, "#ffffff")
+      ? "#000000" : "#ffffff";
+
+  const lowCalendarContrast =
+    colorContrast(calendarColors.text, calendarColors.background) < 4.5 ||
+    colorContrast(calendarColors.text, calendarColors.cell) < 4.5;
+
+  const calendarThemeStyle = {
+    "--calendar-bg": calendarColors.background,
+    "--calendar-cell": calendarColors.cell,
+    "--calendar-border": calendarColors.border,
+    "--calendar-text": calendarColors.text,
+    "--calendar-accent": calendarColors.accent,
+    "--calendar-accent-text": calendarAccentText,
+  } as React.CSSProperties;
 
   useEffect(() => {
     const dialog = effectDialogRef.current;
@@ -406,6 +508,17 @@ export default function Home() {
   const [isAiGenerating, setIsAiGenerating] = useState(false);
   const [aiError, setAiError] = useState("");
   const isLoggedIn = user !== null;
+
+  useLayoutEffect(() => {
+    if (!isLoggedIn || !hasCustomCalendarColors) return;
+
+    const previous = document.body.style.backgroundColor;
+    document.body.style.backgroundColor = calendarColors.background;
+
+    return () => {
+      document.body.style.backgroundColor = previous;
+    };
+  }, [isLoggedIn, hasCustomCalendarColors, calendarColors.background]);
   const [isAuthReady, setIsAuthReady] = useState(false);
   const [reminders, setReminders] = useState<Reminder[]>([]);
   const [exitingReminders, setExitingReminders] = useState<Reminder[]>([]);
@@ -1852,6 +1965,8 @@ export default function Home() {
       className={`calendar-page ${shipporiMincho.className} ${
         showLoginIntro ? "login-intro-active" : ""
       }`}
+      data-calendar-theme={hasCustomCalendarColors ? "custom" : "default"}
+      style={calendarThemeStyle}
     >
       {isNoiseEnabled && season !== "none" && (
         <div className={`snow-overlay season-${season}`} aria-hidden="true">
@@ -2993,11 +3108,69 @@ export default function Home() {
 
         <p className="ai-modal-label">VELA・NOVA / CUSTOMIZATION</p>
 
-        <h2 id="effect-settings-title">Visual Effects.</h2>
+        <h2 id="effect-settings-title">Customize.</h2>
 
         <p className="ai-modal-description">
           自分好みのカレンダーにカスタマイズ。
         </p>
+
+        <fieldset className="calendar-color-settings">
+          <legend>Calendar Colors</legend>
+
+          <div className="calendar-color-preview" aria-hidden="true">
+            <div>Calendar</div>
+            <div className="calendar-color-preview-grid">
+              {[1, 2, 3, 4, 5, 6, 7].map((day) => (
+                <span key={day}>
+                  <b className={day === 4 ? "preview-today" : ""}>{day}</b>
+                </span>
+              ))}
+            </div>
+          </div>
+
+          {CALENDAR_COLOR_FIELDS.map(({ key, label }) => (
+            <label key={key} className="calendar-color-row">
+              <span>{label}</span>
+
+              <span className="calendar-color-value">
+                {calendarColors[key].toUpperCase()}
+              </span>
+
+              <input
+                type="color"
+                value={calendarColors[key]}
+                onChange={(e) =>
+                  setCalendarColors((prev) => ({
+                    ...prev,
+                    [key]: e.target.value.toLowerCase(),
+                  }))
+                }
+              />
+            </label>
+          ))}
+
+          {lowCalendarContrast && (
+            <p className="calendar-color-warning" role="status">
+              文字と背景の色が近く、読みにくい場合があります。
+            </p>
+          )}
+
+          {calendarColorSaveError && (
+            <p className="calendar-color-warning" role="status">
+              色設定を端末に保存できませんでした。
+            </p>
+          )}
+
+          <button
+            type="button"
+            className="effect-reset-button"
+            onClick={() => setCalendarColors({ ...DEFAULT_CALENDAR_COLORS })}
+          >
+            色を初期状態に戻す
+          </button>
+        </fieldset>
+
+        <h3 className="calendar-effect-heading">Visual Effects</h3>
 
         <label className="effect-setting">
           <span>演出の種類</span>
